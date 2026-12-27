@@ -68,7 +68,8 @@ def verify_db(path):
 
 def publish(tmp,out):
     # Publish without overwriting existing files, including on NAS without hard links.
-    with open(tmp,'rb') as stream: os.fsync(stream.fileno())
+    # Windows _commit requires a writable descriptor, even for an unchanged archive.
+    with open(tmp,'r+b') as stream: os.fsync(stream.fileno())
     try:
         os.link(tmp,out)
     except OSError as exc:

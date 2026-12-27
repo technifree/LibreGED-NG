@@ -59,6 +59,21 @@ class BackupRestoreTests(unittest.TestCase):
         restore(self.out,self.base/'restored',self.base/'restored-data')
         self.assertEqual((self.base/'restored/Contrats/Facture é.txt').read_bytes(),b'current')
 
+    def test_publish_sync_requires_writable_descriptor(self):
+        # Emulate Windows rejecting a read-only descriptor at the sync stage.
+        real_fsync = os.fsync
+        calls = []
+        def writable_fsync(fd):
+            os.write(fd, b'')  # Check write access without changing file contents.
+            calls.append(fd)
+            real_fsync(fd)
+        with patch('sauvegarde.os.fsync', side_effect=writable_fsync):
+            self.create()
+        self.assertTrue(calls)
+        verify(self.out)
+        restore(self.out,self.base/'restored',self.base/'restored-data')
+        self.assertEqual((self.base/'restored/Contrats/Facture é.txt').read_bytes(),b'current')
+
     def test_active_profile_refused(self):
         with ProfileLock(self.data):
             with self.assertRaises(RuntimeError): self.create()
