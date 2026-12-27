@@ -270,8 +270,13 @@ def restore_backup_settings(data):
     if frequency not in ('daily','weekly','monthly') or not isinstance(hour,str) or not re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d',hour) or type(retention)!=int or not 0<=retention<=365: raise ValueError('Planification invalide')
     encrypted=bool(cfg.get('encrypted',False));verifier=cfg.get('password_verifier')
     if encrypted and not valid_verifier(verifier): raise ValueError('Vérificateur de sauvegarde invalide')
-    restored={'directory':str(data.parent/'LibreGED-Backups'/data.name),'enabled':False,'frequency':frequency,'hour':hour,'retention':retention,'last_slot':'','history':rows,'encrypted':encrypted,'password_verifier':verifier if encrypted else None}
-    path.write_text(json.dumps(restored,ensure_ascii=False),encoding='utf-8')
+    from portable_mode import base_for_data, backup_config, encode, PREFIX
+    base=base_for_data(data)
+    # Historical portable paths in an archive must not be reinterpreted at a new destination.
+    for row in rows:
+        if row['path'].startswith(PREFIX): row['path']=''
+    restored={'directory':str(base/'Sauvegardes' if base else data.parent/'LibreGED-Backups'/data.name),'enabled':False,'frequency':frequency,'hour':hour,'retention':retention,'last_slot':'','history':rows,'encrypted':encrypted,'password_verifier':verifier if encrypted else None}
+    path.write_text(json.dumps(backup_config(data,restored,encode),ensure_ascii=False),encoding='utf-8')
 
 
 def main():

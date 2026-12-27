@@ -84,6 +84,22 @@ def main(argv=None):
         from server import APP_VERSION
         print(APP_VERSION)
         return 0
+    # For frozen portable archives the marker sits beside the executable (or
+    # the outer AppImage/.app), never inside a read-only runtime.
+    if sys.platform == 'darwin' and getattr(sys, 'frozen', False) and not args:
+        args = ['--desktop']
+    if not args or args[0] != '--companion':
+        from portable_mode import executable_base
+        try:
+            portable = executable_base()
+        except (OSError, ValueError) as exc:
+            if args and args[0] in ('--desktop','--recovery'):
+                from tkinter import messagebox
+                messagebox.showerror('LibreGED NG', str(exc))
+                return 1
+            raise
+        if portable is not None and not any(a == '--data' or a.startswith('--data=') for a in args):
+            args += ['--data', str(portable/'Data')]
     if args and args[0] == '--desktop':
         from desktop_launcher import run
         return run(args[1:])

@@ -1,6 +1,6 @@
-# LibreGED NG 0.7.0-alpha3 : Windows x64 (candidat)
+# LibreGED NG 0.7.0-alpha4 : Windows x64
 
-Cette archive contient les sources et les outils de construction, pas un EXE déjà compilé. La version alpha2.5 a été validée sur LMDE/Cinnamon/X11, en DEB et AppImage. L'alpha3 ajoute la distribution Windows sans modifier les formats de documents, métadonnées, profils ou sauvegardes. Les nouveaux mécanismes Win32 doivent être validés sur un vrai Windows avant toute publication.
+Cette archive contient les sources et les outils de construction, pas un EXE déjà compilé. La version alpha2.5 a été validée sur LMDE/Cinnamon/X11, en DEB et AppImage. L'alpha3 ajoute la distribution Windows sans modifier les formats de documents, métadonnées, profils ou sauvegardes. Les essais alpha3 ont été déclarés concluants sous Windows ; la révision alpha4 doit être recompilée et validée.
 
 ## Installation prévue pour l'utilisateur final
 
@@ -17,7 +17,7 @@ Cette archive contient les sources et les outils de construction, pas un EXE dé
 
 Créer un dépôt GitHub privé dédié aux sources de LibreGED NG, ou utiliser le dépôt LibreGED NG existant s'il a déjà été créé. Ne pas utiliser le dépôt LibraMail. Placer les **fichiers extraits** à la racine (notamment `.github/workflows/windows-build.yml`, `packaging/`, `server.py`, `web/`, `companion/`). Ne pas publier de bibliothèques documentaires ni de profils, certificats, journaux ou sauvegardes. L'archive est une distribution de sources, pas un historique Git.
 
-Le workflow `LibreGED NG - Windows x64` se déclenche sur un push de `main` ou `dev-0.7.0-alpha3` et peut également être lancé manuellement quand il est présent sur la branche par défaut. Il utilise un runner Windows Server 2022 x64, Python 3.13 x64 et le compilateur Inno Setup 6 du runner. Il n'effectue aucune publication GitHub Release, ne demande pas de secret et dispose de permissions de lecture seules pour le dépôt.
+Le workflow `LibreGED NG - Windows x64` se déclenche sur un push de `main`, `dev-0.7.0-alpha3` ou `dev-0.7.0-alpha4` et peut également être lancé manuellement quand il est présent sur la branche par défaut. Il utilise un runner Windows Server 2022 x64, Python 3.13 x64 et le compilateur Inno Setup 6 du runner. Il n'effectue aucune publication GitHub Release, ne demande pas de secret et dispose de permissions de lecture seules pour le dépôt.
 
 Le pipeline exécute les tests Windows ciblés, compile le moteur et le lanceur graphique partageant un runtime, réalise l'autodiagnostic du binaire, teste le moteur et le canal interprocessus, produit l'installateur, puis installe/désinstalle/réinstalle dans l'environnement jetable avec une bibliothèque de test extérieure au programme. L'artefact `LibreGED-NG-Windows-x64` est téléchargeable dans le résumé d'un run réussi, et contient l'EXE, son SHA-256 et le rapport de compilation. Si le compilateur Inno Setup est absent, le workflow échoue explicitement. Les actions et dépendances devront être verrouillées pour la publication définitive.
 
@@ -43,7 +43,7 @@ Si les tests réussissent :
 & $PythonBuild packaging/build_windows.py
 ```
 
-En cas de compilateur non détecté, utiliser `--iscc 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'` avec le vrai chemin. Le résultat attendu est `dist\windows-packages\LibreGED-NG-0.7.0-alpha3-windows-x64-setup.exe` et le fichier `.sha256` associé. Ne pas poursuivre si une commande échoue. Le test `packaging/smoke_windows_install.py` est exclusivement réservé au runner GitHub Actions jetable, jamais à un poste réel.
+En cas de compilateur non détecté, utiliser `--iscc 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'` avec le vrai chemin. Le résultat attendu est `dist\windows-packages\LibreGED-NG-0.7.0-alpha4-windows-x64-setup.exe` et le fichier `.sha256` associé. Ne pas poursuivre si une commande échoue. Le test `packaging/smoke_windows_install.py` est exclusivement réservé au runner GitHub Actions jetable, jamais à un poste réel.
 
 Pour le test de la fenêtre compilée, avant installation :
 
@@ -72,3 +72,7 @@ Pour le test de la fenêtre compilée, avant installation :
 ## English summary
 
 Windows x64 release candidate, source only. Build on a real Windows x64 host using Python 3.13/Tk, Inno Setup 6, or the supplied private GitHub Actions workflow. The per-user installer uses `%LOCALAPPDATA%\Programs\LibreGED NG`, separate from `%LOCALAPPDATA%\LibreGED-NG` and the selected document directory. It creates two Start menu shortcuts, does not require elevation, and does not force-close the application or delete user data. The graphical launcher and console engine share one PyInstaller runtime; the engine is stopped through an inherited private pipe. The native Win32 tray and dedicated Edge/Chromium application window remain to be tested on a real Windows desktop. No Windows binaries or signature are supplied in this source archive. Do not distribute to end users until the Windows build, clean-machine installation, actual GUI behaviour, encrypted backup, restore, uninstall and reinstall have passed.
+
+## Archive portable
+
+Après compilation native réussie : `python packaging/build_portable.py`. Le ZIP autonome est créé dans `dist/portable-packages`. Le workflow Windows inclut également cette archive et teste le déplacement d'une bibliothèque réelle à partir du binaire extrait, sans installation. Extraire entièrement le ZIP et lancer `LibreGED.exe`. Voir `PORTABLE.md`.

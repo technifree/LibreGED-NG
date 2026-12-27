@@ -42,8 +42,14 @@ def hidden_process_options():
 def office_executable():
     import shutil
     candidate = shutil.which('libreoffice') or shutil.which('soffice')
-    if candidate or sys.platform != 'win32':
+    if candidate:
         return candidate
+    if sys.platform == 'darwin':
+        for folder in (Path('/Applications'), Path.home()/'Applications'):
+            path = folder/'LibreOffice.app/Contents/MacOS/soffice'
+            if path.is_file(): return str(path)
+        return None
+    if sys.platform != 'win32': return None
     for folder in ('ProgramW6432', 'ProgramFiles', 'ProgramFiles(x86)', 'LOCALAPPDATA'):
         if not os.environ.get(folder):
             continue

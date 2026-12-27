@@ -22,8 +22,10 @@ def read_pointer(anchor):
     if not path.exists():return None
     obj=json.loads(path.read_text(encoding='utf-8'))
     if not isinstance(obj,dict) or obj.get('schema')!=1:raise ValueError('Profil actif invalide / Invalid active profile')
+    from portable_mode import decode
     for key in ('data','previous','safety'):
-        raw=obj.get(key)
+        raw=decode(anchor,obj.get(key))
+        obj[key]=raw
         if not isinstance(raw,str) or not Path(raw).is_absolute():raise ValueError('Chemin de profil actif invalide / Invalid active profile path')
     for key in ('data','previous'):
         raw=Path(obj[key]);target=raw.resolve()
@@ -49,7 +51,8 @@ def commit_pointer(anchor,target,previous,safety,kind="restore"):
     fd,name=tempfile.mkstemp(prefix='.active-library-',dir=anchor)
     try:
         with os.fdopen(fd,'w',encoding='utf-8') as f:
-            json.dump({'schema':1,'data':str(target),'previous':str(previous),'safety':str(safety),'kind':kind},f,ensure_ascii=False)
+            from portable_mode import encode
+            json.dump({'schema':1,'data':encode(anchor,str(target)),'previous':encode(anchor,str(previous)),'safety':encode(anchor,str(safety)),'kind':kind},f,ensure_ascii=False)
             f.flush();os.fsync(f.fileno())
         os.replace(name,anchor/POINTER)
         # The atomic replace is the commit point. A directory sync is best effort.

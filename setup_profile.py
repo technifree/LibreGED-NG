@@ -101,6 +101,10 @@ def validate_library(value, data, web, create=False):
     if (data.is_relative_to(root) or root.is_relative_to(data)
             or web.is_relative_to(root) or root.is_relative_to(web)):
         raise ValueError('La bibliothèque doit être indépendante des données internes et du programme.')
+    from portable_mode import base_for_data
+    portable = base_for_data(data)
+    if portable is not None and root.is_relative_to(portable) and not root.is_relative_to(portable/'Documents'):
+        raise ValueError('Choisissez Documents ou un dossier externe au programme / Choose Documents or a folder outside the portable program')
     if root.exists() and not root.is_dir():
         raise ValueError('Le chemin ne désigne pas un dossier.')
     if not root.exists() and not create:
@@ -133,6 +137,9 @@ def prepare_setup(payload, data, web, port):
         raise ValueError('Mode de fonctionnement invalide')
     root = validate_library(payload.get('root'), data, web, payload.get('create') is True)
     mode = payload['mode']
+    from portable_mode import base_for_data
+    if base_for_data(data) is not None and mode != 'local':
+        raise ValueError('Mode portable réservé à un usage local / Portable edition is local only')
     settings = {'mode': mode}
     if mode == 'network':
         hostname = valid_hostname(payload.get('hostname'))

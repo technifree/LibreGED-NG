@@ -46,7 +46,7 @@ def run(command, require_frozen):
                         try:
                             with opener.open(origin+'api/bootstrap', timeout=.5) as response:
                                 info = json.load(response)
-                            if info.get('version') == report['version'] and info.get('root') == str(docs):
+                            if info.get('version') == report['version'] and info.get('root') and Path(info['root']).samefile(docs):
                                 break
                         except (OSError, ValueError):
                             pass
@@ -58,7 +58,7 @@ def run(command, require_frozen):
                     for asset in ('', 'app.js', 'manifest.webmanifest', 'assets/pwa-192.png'):
                         with opener.open(origin+asset, timeout=5) as response:
                             assert response.status == 200 and response.read(64), asset
-                    assert json.loads((data/'profile.json').read_text(encoding='utf-8'))['root'] == str(docs)
+                    assert Path(json.loads((data/'profile.json').read_text(encoding='utf-8'))['root']).samefile(docs)
                     assert (docs/'document.txt').read_text(encoding='utf-8') == 'LibreGED test distribution'
                     print('PASS:', 'first launch' if first else 'persistent restart', flush=True)
                 finally:

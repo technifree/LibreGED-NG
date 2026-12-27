@@ -67,7 +67,7 @@ class PrivateCertificateTests(unittest.TestCase):
                     self.assertFalse(c._ca_record(origin).exists())
                     self.assertFalse(c._ca_record(wrong_name).exists())
                     c.configure_ca(origin,cert,':'.join(fingerprint[i:i+2] for i in range(0,64,2)))
-                    self.assertEqual(c.check_server(origin)['version'],'0.7.0-alpha3')
+                    self.assertEqual(c.check_server(origin)['version'],'0.7.0-alpha4')
                     self.assertTrue(c._tls_context(origin).check_hostname)
                     self.assertEqual(c._tls_context(origin).verify_mode,ssl.CERT_REQUIRED)
                     self.assertNotIn(origin,c.trusted_origins()) # TLS trust is not application consent.

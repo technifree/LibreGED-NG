@@ -1,0 +1,62 @@
+name: LibreGED NG - macOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev-0.7.0-alpha4]
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15-intel
+            architecture: x64
+            machine: x86_64
+          - runner: macos-15
+            architecture: arm64
+            machine: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          architecture: ${{ matrix.architecture }}
+      - name: Verify native architecture and Tk
+        run: |
+          python -c "import platform, tkinter; assert platform.machine() == '${{ matrix.machine }}'; print(platform.machine(), tkinter.TkVersion)"
+      - name: Build dependencies
+        run: python -m pip install -r packaging/requirements-build.txt
+      - name: Targeted source tests
+        run: |
+          python -m unittest discover -s tests -p test_runtime_profile.py -v
+          python -m unittest discover -s tests -p test_portable_mode.py -v
+          python -m unittest discover -s tests -p test_macos_distribution.py -v
+      - name: Freeze and smoke test native app
+        run: python packaging/build.py
+      - name: Build DMG and portable ZIP
+        run: python packaging/build_macos.py
+      - name: Verify portable library relocation
+        run: python packaging/smoke_portable.py --archive-dir dist/macos-packages
+      - name: Upload test packages (not a GitHub Release)
+        uses: actions/upload-artifact@v6
+        with:
+          name: LibreGED-NG-macOS-${{ matrix.machine }}
+          path: |
+            dist/macos-packages/*.dmg
+            dist/macos-packages/*.zip
+            dist/macos-packages/*.sha256
+            dist/macos-build-report.json
+          if-no-files-found: error
+          retention-days: 14

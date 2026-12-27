@@ -47,7 +47,7 @@ MAX_UPLOAD=250*1024*1024
 MAX_BODY=8*1024*1024
 MAX_BACKUP_IMPORT=4*1024*1024*1024
 MAX_DOWNLOAD_RANGE=16*1024*1024
-APP_VERSION='0.7.0-alpha3'
+APP_VERSION='0.7.0-alpha4'
 MAX_NATIVE_SIZE=MAX_UPLOAD
 NATIVE_TICKET_TTL=90
 NATIVE_WRITE_TTL=4*60*60
@@ -1281,6 +1281,9 @@ def main():
                     # Une clé privée n’est jamais autorisée dans les documents indexés.
                     for p in (args.https_cert,args.https_key):
                         if Path(p).resolve().is_relative_to(root):raise ValueError('Certificat ou clé privée dans la bibliothèque')
+            from portable_mode import base_for_data
+            if base_for_data(anchor) is not None and args.network:
+                raise ValueError('Mode portable réservé à un usage local / Portable edition is local only')
             if args.port is None:args.port=8765
             if args.network and args.port==0 and settings is not None:raise ValueError('Port fixe requis pour ce profil réseau')
             if args.network and not args.https_cert and not args.allow_insecure_lan:

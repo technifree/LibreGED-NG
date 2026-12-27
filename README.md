@@ -1,10 +1,14 @@
-# LibreGED NG 0.7.0-alpha3 — architecture de distribution
+# LibreGED NG 0.7.0-alpha4 — architecture de distribution
 
-Préparation expérimentale de la distribution autonome, basée sur la v0.6.0 validée. Voir DISTRIBUTION.md. Aucun changement de format des sauvegardes ni du profil. Python 3.10 ou plus récent recommandé pour le moteur et Companion ; la recette utilise Python 3.13. Ce paquet contient les sources, pas un installateur autonome. Voir RELEASE_0.6.0.md.
+Candidat de distribution multiplateforme, basé sur le socle documentaire 0.6.0 validé. Ce dépôt fournit les sources et les constructeurs, pas les binaires. Les formats documentaires et d’archives restent communs ; le mode portable introduit des chemins relatifs dans les profils marqués (ne pas rétrograder ces profils).
 
-## Nouveau : 0.7.0-alpha3 : Windows x64 (candidat)
+## Nouveau : 0.7.0-alpha4 — macOS et édition Portable
 
-L’installateur Inno Setup, le lanceur graphique sans console, le menu de notification Win32, la fenêtre dédiée via navigateur compatible et les tests d’installation sont préparés. Le fichier `WINDOWS.md` décrit la construction native ou via GitHub Actions et la recette. Aucun binaire Windows n’est fourni dans cette archive ; le code Windows reste à tester sur Windows. La référence Linux 0.7.0-alpha2.5 a été validée sur LMDE/Cinnamon/X11 avec Vivaldi.
+- **Desktop** : DEB/AppImage Linux et EXE Windows x64 validés dans les révisions alpha2.5 et alpha3. Cette révision ajoute les constructeurs macOS Intel et Apple Silicon (DMG), à compiler et tester.
+- **Portable** : ZIP Windows, archive tar.gz contenant l'AppImage Linux et ZIP macOS, avec marqueur et chemins relatifs internes. Voir [PORTABLE.md](PORTABLE.md). Aucun profil installé n'est converti automatiquement. L'AppImage seule conserve son comportement antérieur.
+- **Server** : moteur réseau Linux déjà testé ; installation automatisée des services sur les trois OS, HTTPS guidé et recette serveur prévus au jalon 0.8.0. Aucun nouveau paquet Server dans cette révision.
+- Candidat macOS : application `.app`, contrôleur graphique et navigateur système ; menu natif et fenêtre dédiée restent à réaliser et tester. Les binaires macOS ne sont pas notarisés. Voir [MACOS.md](MACOS.md).
+- Les workflows Windows, Linux x86_64 et macOS (Intel/ARM64) fabriquent des artefacts de test, sans déclencher de publication. Les tests de déplacement de la bibliothèque sont intégrés aux workflows. Voir [DISTRIBUTION.md](DISTRIBUTION.md), [WINDOWS.md](WINDOWS.md) et [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md).
 
 ## Correctifs 0.7.0-alpha2.5 (historique)
 

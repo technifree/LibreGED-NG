@@ -1,19 +1,19 @@
 # LibreGED NG — Distribution autonome
 
-Version courante des sources : 0.7.0-alpha3 (candidat Windows x64). Pour la procédure Windows, voir `WINDOWS.md`. Les sections ci-dessous décrivent les jalons Linux historiques ; le DEB et l’AppImage alpha2.5 ont été validés par Vince sur LMDE/Cinnamon/X11 avec Vivaldi.
+Version courante des sources : 0.7.0-alpha4 (candidat macOS Intel/ARM64 et Portable). Voir `WINDOWS.md`, `MACOS.md`, `PORTABLE.md` et `RELEASE_CHECKLIST.md`. Les sections ci-dessous décrivent les jalons Linux historiques ; le DEB et l’AppImage alpha2.5 ont été validés par Vince sur LMDE/Cinnamon/X11 avec Vivaldi.
 
 ## Statut de cette livraison
 
-Cette archive est une **archive de sources de développement**, pas un paquet d'installation autonome. Elle reprend la version fonctionnellement validée 0.6.0. Les formats de données, sauvegardes, comptes, profils et le protocole Companion restent inchangés.
+Cette archive est une **archive de sources de développement**, pas un paquet d'installation autonome. Elle reprend la version fonctionnellement validée 0.6.0. Les formats documentaires, sauvegardes, comptes et protocole Companion restent communs. Les profils portables marqués enregistrent désormais leurs chemins internes relativement au dossier portable ; les profils installés ne sont pas convertis.
 
 L’alpha1 a été compilée et validée sur LMDE. Le DEB et l’AppImage de l’alpha2 ont été construits puis lancés sur LMDE par l’utilisateur. L’alpha2.1 corrige les intitulés, la préparation AppImage et ajoute une zone de notification X11 optionnelle. L’alpha2.2 corrige les tags ; les tags et l’icône X11 ont été validés sur LMDE. L’alpha2.3 introduit le menu natif D-Bus et la réactivation locale du contrôleur. Les binaires de cette révision doivent encore être compilés et testés sur le poste cible : PyInstaller, appimagetool et les dépendances de la zone de notification sont indisponibles dans l’environnement de préparation. Les essais de construction y utilisent une arborescence de test. Ne pas publier de binaire avant la recette réelle.
 
 ## Architecture retenue
 
 - Un point d'entrée `libreged_launcher.py` commun au moteur, au Companion intégré et à la récupération graphique.
-- Démarrage normal toujours en mode installé, avec profil persistant distinct des exécutables. Les scripts historiques `DEMARRAGE.*` restent inchangés.
+- Démarrage normal avec profil persistant distinct des exécutables ; un marqueur LibreGED.portable adjacent au programme ou au conteneur externe active le profil portable Data. Les scripts historiques `DEMARRAGE.*` restent inchangés.
 - `--companion --stdin-ticket` utilise le même exécutable quand l'application est figée ; le ticket n'est pas placé dans la ligne de commande.
-- `--recovery` ouvre la fenêtre graphique de récupération avec le profil installé par défaut. `--data` sélectionne un profil de test.
+- `--recovery` ouvre la fenêtre graphique de récupération avec le profil installé ou portable détecté. `--data` sélectionne un profil de test.
 - `--self-check` contrôle réellement SQLite, le chiffrement AES-GCM, les imports Tkinter, TLS et les ressources Web nécessaires ; aucune donnée utilisateur n'est créée par cette commande.
 - Construction PyInstaller en mode **onedir**, avec un dossier contenant le moteur et ses bibliothèques. On conserve les ressources Web locales et le ZIP du Companion réseau. Le ZIP autonome historique du Companion reste inchangé ; son enregistrement système sur les clients réseau sera traité par les installateurs.
 - Le navigateur et les logiciels de traitement natifs restent des applications système. LibreOffice, les outils PDF et les pilotes/scanners restent des extensions facultatives ; ils ne sont pas inclus dans cette première construction. La restauration du chemin de bibliothèques Linux pour ces outils est préparée. Les particularités des sous-processus natifs Windows/macOS doivent encore être vérifiées.
@@ -71,7 +71,7 @@ Sur Windows, utiliser Python 3.13 avec Tcl/Tk, créer un environnement virtuel (
 
 Sur macOS, utiliser une distribution Python native avec Tcl/Tk (architecture Intel ou Apple Silicon), puis les mêmes commandes que sous Linux pour la création du venv et le script `packaging/build.py`. Ne pas mélanger les architectures. PyInstaller ne réalise pas de compilation croisée ; chaque artefact doit être produit et testé sur le système cible.
 
-La recette de distribution finale doit inclure un poste propre, sans Python, et vérifier premier démarrage, Companion, récupération, sauvegarde chiffrée, mode réseau sécurisé, mise à jour et désinstallation sans perte de documents. Le format APP/DMG, la signature Windows, la notarisation macOS et les raccourcis d'installation ne sont pas encore implémentés. Sous Linux, la compatibilité glibc et les bibliothèques système doivent être vérifiées sur les distributions cibles avant de fabriquer DEB/AppImage. Les versions exactes des dépendances de compilation devront être verrouillées, et les licences des bibliothèques redistribuées incluses avant la publication.
+La recette de distribution finale doit inclure un poste propre, sans Python, et vérifier premier démarrage, Companion, récupération, sauvegarde chiffrée, mode réseau sécurisé, mise à jour et désinstallation sans perte de documents. Le constructeur APP/DMG candidat et les raccourcis Desktop sont préparés. La validation macOS, la signature Windows et la notarisation macOS restent à réaliser. Sous Linux, la compatibilité glibc et les bibliothèques système doivent être vérifiées sur les distributions cibles avant de fabriquer DEB/AppImage. Les versions exactes des dépendances de compilation devront être verrouillées, et les licences des bibliothèques redistribuées incluses avant la publication.
 
 Documentation de référence : https://pyinstaller.org/en/stable/runtime-information.html et https://pypi.org/project/pyinstaller/.
 

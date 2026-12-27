@@ -26,6 +26,7 @@ function translateError(error){
 }
 async function action(work){if(busy||ended)return;busy=true;buttons();showError('');try{await work();}catch(e){showError(translateError(e));}finally{busy=false;buttons();}}
 function refresh(){
+  if(info?.portable)$('portableNote').textContent=tr('Mode portable : le dossier Documents proposé est transportable avec LibreGED. Un dossier externe reste lié à cet ordinateur.','Portable mode: the proposed Documents folder travels with LibreGED. An external folder remains linked to this computer.');
   document.documentElement.lang=lang;$('lang').value=lang;
   document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=(lang==='en'?english:french)[e.dataset.t]||french[e.dataset.t];});
   if(ended)return;
@@ -101,4 +102,4 @@ $('next').onclick=()=>action(async()=>{
   await monitorStartup();
 });
 refresh();
-(async()=>{try{info=await api('info');$('root').value=info.default_root;for(const drive of info.drives){const b=document.createElement('button');b.className='secondary';b.type='button';b.textContent=drive;b.onclick=()=>action(()=>browse(drive));$('drives').append(b);}refresh();heartbeatTimer=setInterval(heartbeat,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)heartbeat();});}catch(e){showError(tr('Lien de configuration invalide ou expiré. Relancez LibreGED.','Invalid or expired setup link. Restart LibreGED.'));}})();
+(async()=>{try{info=await api('info');if(info.portable){document.querySelector('[name=mode][value=local]').checked=true;const network=document.querySelector('[name=mode][value=network]');network.disabled=true;network.closest('label').hidden=true;document.querySelector('[data-t=netNote]').hidden=true;document.getElementById('portableNote').hidden=false;}$('root').value=info.default_root;for(const drive of info.drives){const b=document.createElement('button');b.className='secondary';b.type='button';b.textContent=drive;b.onclick=()=>action(()=>browse(drive));$('drives').append(b);}refresh();heartbeatTimer=setInterval(heartbeat,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)heartbeat();});}catch(e){showError(tr('Lien de configuration invalide ou expiré. Relancez LibreGED.','Invalid or expired setup link. Restart LibreGED.'));}})();

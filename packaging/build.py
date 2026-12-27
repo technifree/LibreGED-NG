@@ -17,6 +17,10 @@ def command():
         return [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean',
                 '--distpath', str(ROOT/'dist'), '--workpath', str(ROOT/'build'),
                 str(ROOT/'packaging/windows.spec')]
+    if sys.platform == 'darwin':
+        return [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean',
+                '--distpath', str(ROOT/'dist'), '--workpath', str(ROOT/'build'),
+                str(ROOT/'packaging/macos.spec')]
     # Using explicit data destinations preserves server.BASE / web and companion ZIP.
     tray = ['--hidden-import', 'pystray._xorg', '--collect-submodules', 'Xlib', '--hidden-import', 'PIL.PngImagePlugin'] if sys.platform == 'linux' else []
     return [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir',
@@ -50,6 +54,8 @@ def main():
     (ROOT / "build").mkdir(exist_ok=True)
     subprocess.run(cmd, cwd=ROOT, check=True)
     binary = ROOT / 'dist' / 'LibreGED-NG' / ('LibreGED-NG.exe' if sys.platform == 'win32' else 'LibreGED-NG')
+    if sys.platform == 'darwin':
+        binary = ROOT/'dist/LibreGED NG.app/Contents/MacOS/LibreGED-NG'
     result = subprocess.run([str(binary), '--self-check'], cwd=ROOT, check=True, capture_output=True, text=True)
     report = json.loads(result.stdout)
     if report.get('frozen') is not True or not report.get('crypto') or not report.get('resources') or (sys.platform == 'linux' and (report.get('tray_modules') is not True or report.get('native_tray_modules') is not True)):
@@ -62,7 +68,8 @@ def main():
     details = {'platform': platform.platform(), 'machine': platform.machine(),
                'pyinstaller': version('PyInstaller'), 'bundle': report, 'smoke': 'passed'}
     if sys.platform == 'win32': details['win32_ipc_smoke'] = 'passed'
-    (binary.parent / 'build-report.json').write_text(json.dumps(details, indent=2), encoding='utf-8')
+    report_path = ROOT/'dist/macos-build-report.json' if sys.platform == 'darwin' else binary.parent/'build-report.json'
+    report_path.write_text(json.dumps(details, indent=2), encoding='utf-8')
     print(json.dumps(details, indent=2))
     print('Bundle:', binary.parent)
     return 0

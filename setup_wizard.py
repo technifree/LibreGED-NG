@@ -51,8 +51,10 @@ class SetupServer(ThreadingHTTPServer):
                       if Path(letter + ':\\').is_dir()]
         else:
             drives = ['/']
-        return {'home': str(Path.home()), 'default_root': str(Path.home() / 'LibreGED-Documents'),
-                'drives': drives, 'dependencies': dependencies(), 'port': self.target_port or 8765}
+        from portable_mode import default_root, base_for_data
+        base = base_for_data(self.data)
+        return {'home': str(base or Path.home()), 'default_root': str(default_root(self.data)),
+                'portable': base is not None, 'drives': drives, 'dependencies': dependencies(), 'port': self.target_port or 8765}
 
 
 class SetupHandler(BaseHTTPRequestHandler):

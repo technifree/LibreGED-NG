@@ -48,8 +48,11 @@ def run(argv=None):
     parser.add_argument('--browser', action='store_true', help='Use the regular system browser')
     parser.add_argument('--no-tray', action='store_true', help='Keep graphical controller visible')
     opts = parser.parse_args(argv)
+    if sys.platform == 'darwin': opts.no_tray = True
     if sys.platform == 'win32':
         from desktop_ipc_windows import WindowsDesktopChannel as DesktopChannel
+    elif sys.platform == 'darwin':
+        from desktop_ipc_macos import MacDesktopChannel as DesktopChannel
     else:
         from desktop_ipc import DesktopChannel
     events = queue.Queue()
@@ -94,7 +97,7 @@ def _run_controller(opts, events):
     actions = ui._panel(card)
     actions.pack(fill='x', pady=6)
     args = ['--desktop-ui']
-    use_pipe = sys.platform == 'win32'
+    use_pipe = sys.platform in ('win32','darwin')
     if use_pipe: args += ['--desktop-pipe']
     view = DesktopWindow(opts.data, force_browser=opts.browser)
     if opts.data is not None: args += ['--data', opts.data]

@@ -51,6 +51,8 @@ def load_profile(data):
         if 'setup' in value:
             from setup_profile import validate_settings
             validate_settings(value['setup'])
+        from portable_mode import decode
+        value['root'] = decode(data, value['root'])
         return value
     return None
 
@@ -64,7 +66,8 @@ def installed_root(data, requested=None):
         if not root.is_dir():
             raise ValueError('Bibliothèque du profil indisponible : ' + str(root))
         return root
-    return Path(requested or Path.home() / 'LibreGED-Documents').expanduser().resolve()
+    from portable_mode import default_root
+    return Path(requested or default_root(data)).expanduser().resolve()
 
 
 def save_profile(data, root, settings=None):
@@ -81,6 +84,8 @@ def write_profile(data, value):
     if 'setup' in value:
         from setup_profile import validate_settings
         validate_settings(value['setup'])
+    from portable_mode import encode
+    value = dict(value, root=encode(data, value['root']))
     fd, name = tempfile.mkstemp(prefix='.profile-', dir=data)
     try:
         with os.fdopen(fd, 'w', encoding='utf-8') as stream:

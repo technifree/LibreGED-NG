@@ -66,8 +66,11 @@ class BackupService:
         self.app=app; self.lock=threading.RLock(); self.stop_event=threading.Event()
         self.path=app.data/'backup-settings.json'; self.worker=None; self.scheduler=None
         self.config={'directory':str(app.data.parent/'LibreGED-Backups'/app.data.name),'enabled':False,'frequency':'daily','hour':'22:00','retention':7,'last_slot':'','history':[],'encrypted':False,'password_verifier':None}
+        from portable_mode import base_for_data, backup_config, decode
+        base=base_for_data(app.data)
+        if base is not None: self.config['directory']=str(base/'Sauvegardes')
         if self.path.exists():
-            saved=json.loads(self.path.read_text(encoding='utf-8')); self.config.update(saved)
+            saved=json.loads(self.path.read_text(encoding='utf-8')); self.config.update(backup_config(app.data,saved,decode))
         self._password=None
         self.recovery={'state':'idle','message':'','destination':''}
         self._staged_path=None;self._import_done=threading.Event();self._import_done.set()
@@ -76,7 +79,8 @@ class BackupService:
         import tempfile
         fd,name=tempfile.mkstemp(prefix='.backup-settings-',dir=self.app.data)
         try:
-            with os.fdopen(fd,'w',encoding='utf-8') as f: json.dump(self.config,f,ensure_ascii=False);f.flush();os.fsync(f.fileno())
+            from portable_mode import backup_config, encode
+            with os.fdopen(fd,'w',encoding='utf-8') as f: json.dump(backup_config(self.app.data,self.config,encode),f,ensure_ascii=False);f.flush();os.fsync(f.fileno())
             os.replace(name,self.path)
         finally: Path(name).unlink(missing_ok=True)
     def directory(self,value):
