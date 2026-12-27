@@ -1,0 +1,3 @@
+# Optional for ordinary ZIP backups; required for encrypted .lgbak backups.
+# Prefer your operating system's maintained python3-cryptography package on Linux.
+cryptography

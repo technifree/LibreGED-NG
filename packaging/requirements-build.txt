@@ -1,0 +1,12 @@
+# Build environment only. Resolve and lock dependencies before public releases.
+PyInstaller>=6.11,<7
+cryptography
+# Linux tray: native session D-Bus first, XEmbed fallback.
+pystray==0.19.5; sys_platform == 'linux' or sys_platform == 'win32'
+Pillow; sys_platform == 'linux' or sys_platform == 'win32'
+python-xlib==0.33; sys_platform == 'linux'
+dbus-next==0.2.3; sys_platform == 'linux'
+
+# Native Windows notification, window ownership and per-user activation.
+pywin32; sys_platform == 'win32'
+psutil>=6,<8; sys_platform == 'win32'

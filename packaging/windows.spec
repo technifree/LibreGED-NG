@@ -1,0 +1,17 @@
+# -*- mode: python ; coding: utf-8 -*-
+# Windows x64 only: two bootloaders, one shared runtime and resources.
+from pathlib import Path
+ROOT = Path(SPECPATH).parent
+icon = str(ROOT/'packaging/libreged.ico')
+a = Analysis([str(ROOT/'libreged_launcher.py')], pathex=[str(ROOT)],
+    binaries=[], datas=[(str(ROOT/'web'), 'web'),
+        (str(ROOT/'companion/LibreGED_Companion_v0.5.3.zip'), 'companion')],
+    hiddenimports=['tkinter','_tkinter','pystray._win32','PIL.PngImagePlugin',
+        'win32gui','win32con','win32process','win32security','win32api','win32event','pywintypes','psutil'],
+    excludes=['Xlib','dbus_next','gi'], noarchive=False)
+pyz = PYZ(a.pure)
+engine = EXE(pyz, a.scripts, [], exclude_binaries=True, name='LibreGED-NG',
+    console=True, icon=icon, upx=False)
+gui = EXE(pyz, a.scripts, [], exclude_binaries=True, name='LibreGED',
+    console=False, icon=icon, upx=False)
+coll = COLLECT(engine, gui, a.binaries, a.datas, strip=False, upx=False, name='LibreGED-NG')

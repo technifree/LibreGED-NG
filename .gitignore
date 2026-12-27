@@ -1,0 +1,43 @@
+# Données et état d'exécution : ne jamais inclure dans les archives de sources.
+/data/
+/data.sauvegarde-*/
+/Documents/
+/Backups/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.log
+
+/profile.json
+/.instance.lock
+*.sqlite3*
+*.pem
+*.key
+.env
+
+.pytest_cache/
+
+# Sauvegardes et réglages locaux
+*.lgbak
+LibreGED-*.zip
+backup-settings.json
+.libreged-*
+
+.recovery-import-*/
+
+active-library.json
+.active-library-*
+
+# Native build outputs, never part of source releases
+/build/
+/dist/
+/.venv-build/
+
+*.AppImage
+*.deb
+
+# Windows builds
+*.exe
+*.msi
+*.pdb
+*.sha256

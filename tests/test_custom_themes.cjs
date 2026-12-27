@@ -1,0 +1,30 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const app=fs.readFileSync(path.join(__dirname,'../web/app.js'),'utf8');
+const start=app.indexOf('const CUSTOM_STORAGE=');
+const end=app.indexOf('function applyLanguage(lang)',start);
+test('palette personnelle sauvegardée et rechargée sans CSS arbitraire',()=>{
+  const db={};const props={};
+  const localStorage={getItem:key=>db[key]||null,setItem:(key,value)=>db[key]=value};
+  const docEl={dataset:{},style:{setProperty:(k,v)=>props[k]=v,removeProperty:k=>delete props[k]}};
+  const fakeLogo={src:''};
+  const ctx={localStorage,document:{documentElement:docEl,querySelector:()=>null},state:{theme:'light'},allowedThemes:['light','dark'],$:()=>fakeLogo};
+  vm.runInNewContext(app.slice(start,end)+'\nthis.actions={applyTheme,saveCustomThemes,mixHex,loadCustomThemes,customThemes};',ctx);
+  ctx.actions.customThemes['theme_test']={name:'Bureau',mode:'light',background:'#efeff0',surface:'#ffffff',ink:'#101020',accent:'#1478ff'};
+  ctx.actions.saveCustomThemes();ctx.actions.applyTheme('custom:theme_test');
+  assert.equal(docEl.dataset.theme,'light');
+  assert.equal(props['--bg'],'#efeff0');assert.equal(props['--accent'],'#1478ff');
+  ctx.actions.applyTheme('dark');
+  assert.equal(props['--bg'],undefined);
+  assert.equal(ctx.actions.loadCustomThemes().theme_test.name,'Bureau');
+});
+test('connexion et numérisation : boutons explicites présents',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../web/index.html'),'utf8');
+ assert.match(html,/id="btn-session"/);assert.match(html,/id="session-label"/);
+ assert.match(html,/id="btn-scan"/);assert.match(html,/id="scan-input"/);
+ assert.doesNotMatch(html,/id="btn-logout"/);
+});

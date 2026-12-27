@@ -1,0 +1,32 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const app=fs.readFileSync(path.join(__dirname,'../web/app.js'),'utf8');
+const css=fs.readFileSync(path.join(__dirname,'../web/macos.css'),'utf8');
+const start=app.indexOf('const UI_PREFS_KEY=');
+const end=app.indexOf('const allowedThemes=',start);
+test('préférences de confort : valeurs incorrectes ignorées et valeurs valides persistantes',()=>{
+ const store={'libreged-ng-preferences':JSON.stringify({metadataClosed:false,tagLayout:'bad',scanResolution:'2400',scanFormat:'png',scanPages:99,scanSource:'adf'})};
+ const flags={};
+ const ctx={localStorage:{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v},document:{documentElement:{classList:{toggle:(k,v)=>flags[k]=v}}}};
+ vm.runInNewContext(app.slice(start,end)+'\nthis.prefs=uiPrefs;this.setUIPreference=setUIPreference;this.load=loadUIPreferences;',ctx);
+ assert.equal(ctx.prefs.metadataClosed,undefined);assert.equal(ctx.prefs.tagLayout,'sphere');
+ assert.equal(ctx.prefs.scanResolution,'300');assert.equal(ctx.prefs.scanFormat,'png');assert.equal(ctx.prefs.scanPages,1);
+ ctx.setUIPreference('filenameScroll',false);
+ assert.equal(flags['no-filename-scroll'],true);
+ assert.equal(JSON.parse(store['libreged-ng-preferences']).filenameScroll,false);
+});
+test('les six rubriques ont un contenu, pas de fausses autorisations locales',()=>{
+ for(const name of ['general','library','access','scanning','maintenance','about']) assert.ok(app.includes("['"+name+"',"),name);
+ assert.match(app,/role','tablist/);assert.match(app,/role','tabpanel/);
+ assert.match(app,/setUIPreference\('tagLayout'/);
+ assert.doesNotMatch(app,/setMetadataCollapsed/);
+ assert.match(app,/setDocumentTab\('preview'\)/);
+ assert.match(app,/selector\.value=devices\.some\(d=>d\.id===uiPrefs\.scanDevice\)/);
+ assert.match(app,/format\.value=pdf\?uiPrefs\.scanFormat:'png'/);
+ assert.match(app,/state\.user\.admin\)/);
+ assert.match(css,/\.ng-settings-nav/);assert.match(css,/@media \(max-width:690px\)/);
+});

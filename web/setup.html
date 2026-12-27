@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LibreGED NG : Configuration</title>
+<link rel="stylesheet" href="/setup.css"><script src="/setup.js" defer></script>
+</head>
+<body>
+<main class="wizard">
+<header><img src="/logo.png" alt="LibreGED NG"><div class="brand"><strong>LibreGED NG</strong><span data-t="subtitle">Configuration initiale</span></div><div class="language"><label for="lang" class="sr" data-t="language">Langue</label><select id="lang"><option value="fr">FR</option><option value="en">EN</option></select></div></header>
+<div class="progress" aria-label="Progression"><div data-step="0"><i></i><span data-t="mode">Mode</span></div><div data-step="1"><i></i><span data-t="library">Bibliothèque</span></div><div data-step="2"><i></i><span data-t="account">Compte</span></div><div data-step="3"><i></i><span data-t="summary">Récapitulatif</span></div></div>
+<div id="error" role="alert" hidden></div>
+<section id="step0">
+<h1 data-t="welcome">Bienvenue dans LibreGED NG</h1><p data-t="chooseMode">Comment souhaitez-vous utiliser votre bibliothèque ?</p>
+<label class="choice"><input type="radio" name="mode" value="local" checked><span class="choice-icon" aria-hidden="true">▣</span><span><strong data-t="local">Sur cet ordinateur</strong><small data-t="localDesc">Vos documents restent sur votre ordinateur. Aucune connexion Internet nécessaire.</small></span></label>
+<label class="choice"><input type="radio" name="mode" value="network"><span class="choice-icon" aria-hidden="true">◎</span><span><strong data-t="network">Sur mon réseau</strong><small data-t="networkDesc">Partagez votre bibliothèque avec d’autres appareils via une adresse HTTPS.</small></span></label>
+<p class="note" data-t="netNote">Pour le mode réseau, vous aurez besoin d’un nom réseau et d’un certificat HTTPS déjà configuré. Si vous ne les avez pas, choisissez le mode autonome pour l’instant.</p>
+</section>
+<section id="step1" hidden>
+<h1 data-t="chooseRoot">Où sont vos documents ?</h1><p data-t="rootDesc">Sélectionnez un dossier existant ou créez une nouvelle bibliothèque. Les fichiers existants ne sont pas déplacés.</p>
+<label for="root" data-t="rootLabel">Dossier documentaire</label><div class="field-row"><input id="root" type="text" spellcheck="false" autocomplete="off"><button id="browse" type="button" class="secondary" data-t="browse">Parcourir</button></div>
+<label class="check"><input type="checkbox" id="create" checked><span data-t="create">Créer le dossier s’il n’existe pas</span></label>
+<div id="picker" class="picker" hidden><div class="field-row"><button id="home" class="secondary" type="button" data-t="home">Dossier personnel</button><button id="up" class="secondary" type="button" data-t="up">Dossier parent</button><button id="closePicker" class="secondary" type="button" data-t="close">Fermer</button></div><div id="drives" class="drives"></div><p id="path" class="path"></p><div id="folders" class="folders" role="list"></div><button id="selectFolder" type="button" data-t="selectFolder">Choisir ce dossier</button></div>
+</section>
+<section id="step2" hidden>
+<h1 data-t="adminTitle">Votre compte administrateur</h1><p data-t="adminUser">Identifiant : admin</p>
+<div id="localAccount"><p class="note" data-t="localAccount">En mode autonome, LibreGED vous reconnaît automatiquement depuis cet ordinateur. Aucun accès depuis le réseau n’est autorisé. Protégez votre session du système d’exploitation.</p></div>
+<div id="networkAccount" hidden>
+<p data-t="passwordDesc">Choisissez un mot de passe d’au moins 12 caractères. Il ne sera pas conservé en clair.</p>
+<label for="password" data-t="password">Mot de passe</label><input id="password" type="password" autocomplete="new-password" maxlength="256">
+<label for="confirmation" data-t="confirm">Confirmation du mot de passe</label><input id="confirmation" type="password" autocomplete="new-password" maxlength="256">
+<label for="hostname" data-t="hostname">Nom réseau ou adresse IPv4 privée</label><input id="hostname" type="text" placeholder="ged.maison.example" autocomplete="off" spellcheck="false">
+<label for="cert" data-t="certificate">Chemin du certificat HTTPS (PEM)</label><input id="cert" type="text" autocomplete="off" spellcheck="false">
+<label for="key" data-t="key">Chemin de la clé privée (PEM, non chiffrée)</label><input id="key" type="text" autocomplete="off" spellcheck="false">
+<p class="note" data-t="certNote">Le certificat doit être reconnu par les appareils clients et correspondre au nom réseau. Conservez la clé privée hors de la bibliothèque. LibreGED vérifie que la paire peut être chargée, mais ne configure ni le DNS ni la confiance du certificat.</p>
+</div>
+</section>
+<section id="step3" hidden>
+<h1 data-t="ready">Votre bibliothèque est presque prête</h1><p data-t="review">Vérifiez votre configuration avant de continuer.</p>
+<dl><dt data-t="mode">Mode</dt><dd id="sumMode"></dd><dt data-t="library">Bibliothèque</dt><dd id="sumRoot"></dd><dt data-t="account">Compte</dt><dd>admin</dd><dt id="addressLabel" data-t="address" hidden>Adresse réseau</dt><dd id="sumAddress" hidden></dd></dl>
+<h2 data-t="extras">Fonctionnalités complémentaires</h2><p data-t="extrasDesc">Les outils manquants n’empêchent pas LibreGED de fonctionner. Ils peuvent être ajoutés ultérieurement.</p><div id="deps"></div>
+</section>
+<section id="finished" hidden><h1 data-t="finished">Configuration acceptée</h1><p data-t="finishedDesc">LibreGED va ouvrir la bibliothèque. Si elle ne s’ouvre pas, utilisez le lien ci-dessous.</p><p id="startupStatus" role="status"></p><a id="startupLink" hidden></a></section>
+<section id="cancelled" hidden><h1 data-t="cancelled">Configuration annulée</h1><p data-t="cancelledDesc">Relancez LibreGED lorsque vous êtes prêt. Aucun profil n’a été enregistré.</p></section>
+<footer id="actions"><button id="cancel" class="link" type="button" data-t="cancel">Annuler</button><div class="nav"><button id="back" class="secondary" type="button" data-t="back" hidden>Précédent</button><button id="next" type="button" data-t="next">Continuer</button></div></footer>
+</main>
+<dialog id="cancel-dialog" aria-labelledby="cancel-title"><form method="dialog"><h2 id="cancel-title"></h2><p id="cancel-message"></p><div class="nav"><button id="cancel-keep" value="no" class="secondary" autofocus>Continuer</button><button id="cancel-confirm" value="yes">Annuler</button></div></form></dialog>
+</body></html>

@@ -1,0 +1,64 @@
+name: LibreGED NG - Windows x64
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, dev-0.7.0-alpha3]
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Python x64 (build host only)
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Build dependencies
+        run: python -m pip install -r packaging/requirements-build.txt
+      - name: Targeted Windows source tests
+        shell: pwsh
+        run: |
+          python -m unittest discover -s tests -p test_windows_distribution.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p test_runtime_profile.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tests/smoke_windows_ipc.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Freeze engine and graphical launcher
+        run: python packaging/build.py
+      - name: Build Inno Setup installer
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path $iscc)) { throw 'Inno Setup 6 compiler missing from build runner.' }
+          python packaging/build_windows.py --iscc $iscc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Disposable installation, uninstall and reinstall
+        shell: pwsh
+        run: |
+          $installers = @(Get-ChildItem dist/windows-packages/*-setup.exe)
+          if ($installers.Count -ne 1) { throw 'Expected exactly one installer.' }
+          python packaging/smoke_windows_install.py --installer $installers[0].FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload Windows test installer (no GitHub Release)
+        uses: actions/upload-artifact@v6
+        with:
+          name: LibreGED-NG-Windows-x64
+          path: |
+            dist/windows-packages/*.exe
+            dist/windows-packages/*.sha256
+            dist/LibreGED-NG/build-report.json
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark">
+  <title>LibreGED NG</title>
+  <link rel="icon" href="/assets/favicon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#f2f7fa"><link rel="stylesheet" href="/themes.css"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/macos.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/><path d="M3 10h18"/></symbol>
+<symbol id="i-folder-open" viewBox="0 0 24 24"><path d="M3 9V6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v2"/><path d="M3 20h15a2 2 0 0 0 1.94-1.52L22 11H8l-2 2H3z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M13 2v7h7"/></symbol>
+<symbol id="i-app-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01M12 14h6m-6 3h4"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 3h.01"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A11 11 0 0 1 12 5c6.3 0 10 7 10 7a18 18 0 0 1-3 3.8M6.3 6.7C3.5 8.6 2 12 2 12s3.7 7 10 7c1.9 0 3.6-.6 5-1.6M10 10a3 3 0 0 0 4 4"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-5L3 9m0-6v6h6M4 13a8 8 0 0 0 14 5l3-3m0 6v-6h-6"/></symbol>
+<symbol id="i-reindex" viewBox="0 0 24 24"><ellipse cx="10" cy="5" rx="7" ry="3"/><path d="M3 5v6c0 1.7 3.1 3 7 3 1 0 2-.1 2.8-.2M3 11v6c0 1.7 3.1 3 7 3 .7 0 1.4 0 2-.1M17 5v4"/><path d="M16 14a5 5 0 1 1 1 8m-1-8v4h4"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M8 3v8M16 13v8"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7h.01"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 17v-5m5 5V7m5 10v-8"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 18v3h16v-3"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18m-16 0 1 15h12l1-15M9 6V4h6v2m-5 4v7m4-7v7"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 20 5-.8L20 8a2.5 2.5 0 0 0-4-4L5 15zM14.5 5.5l4 4"/></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2v20m0-20-3 3m3-3 3 3M12 22l-3-3m3 3 3-3M2 12h20m-20 0 3-3m-3 3 3 3m17-3-3-3m3 3-3 3"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V3h14l4 4v12a2 2 0 0 1-2 2ZM7 3v7h10V3M7 21v-8h10v8"/></symbol>
+<symbol id="i-chevr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 4.5-5 13.5 0 18m0-18c5 4.5 5 13.5 0 18"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 22 1-.4C19 18.8 21 14.7 21 8V5l-9-3-9 3v3c0 6.7 2 10.8 8 13.6z"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="i-login" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="m14 17 5-5-5-5M19 12H7M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M5 4h14v6H5zM3 14h18v6H3zM7 17h2m4 0h5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M20 13 13 20a2 2 0 0 1-3 0l-8-8V3h9l9 8a2 2 0 0 1 0 2Z"/><circle cx="7" cy="8" r="1"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.7-3l-.2-.3a1.8 1.8 0 0 1 1.5-2.7H18A3 3 0 0 0 21 12a9 9 0 0 0-9-9Z"/><circle cx="7.7" cy="11" r=".8"/><circle cx="10" cy="7.7" r=".8"/><circle cx="15" cy="8.5" r=".8"/><circle cx="16.3" cy="12" r=".8"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+<symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 7V2h-5M20 7a9 9 0 1 0 1 7"/><path d="M21 2l-6 6"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></symbol>
+<symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></symbol>
+<symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></symbol>
+</svg>
+<header class="topbar">
+  <div class="brand"><img src="/assets/logo.png" id="logo" alt="LibreGED NG"><div class="brand-caption"><b>LibreGED NG</b><span>Gestion documentaire locale</span></div></div>
+  <form class="searchbar" id="search-form"><svg><use href="#i-search"/></svg><input id="search" placeholder="Ex. : Certificat + toto + scolarité + 2023" autocomplete="off" title="Recherche multicritère : les mots séparés par + ou un espace doivent tous correspondre, même dans des champs différents." aria-label="Rechercher"><select id="tag-filter" aria-label="Filtrer par tag"><option value="">Tous les tags</option></select><button id="clear-search" type="button" class="clear-search" title="Effacer">×</button></form>
+  <div class="top-actions">
+    <button class="icon-btn direct-refresh" id="btn-reset-view" type="button" title="Rafraîchir l’affichage — RAZ des recherches, filtres et navigation (sans réindexer)" aria-label="Rafraîchir l’affichage — RAZ des recherches, filtres et navigation (sans réindexer)"><svg><use href="#i-refresh"/></svg></button>
+    <button class="toolbar-trigger round-trigger" id="btn-global-menu" type="button" title="Menu général" aria-label="Menu général" aria-haspopup="menu" aria-expanded="false" aria-controls="toolbar-menu"><svg><use href="#i-menu"/></svg><span>Menu</span></button>
+    <button class="session-button" id="btn-session" type="button" title="Mon profil" aria-label="Mon profil" hidden><span id="session-avatar" hidden></span><svg><use href="#i-login"/></svg><span id="session-label" class="visually-hidden">Connexion</span></button>
+    <!-- Délégués conservés pour réutiliser les contrôles historiques et leurs autorisations. -->
+    <div class="command-delegates" aria-hidden="true" hidden>
+      <button class="icon-btn" id="btn-accounts" title="Comptes et accès" aria-label="Comptes et accès" hidden><svg><use href="#i-shield"/></svg></button>
+
+      <button class="icon-btn" id="btn-stats" title="Statistiques" aria-label="Statistiques"><svg><use href="#i-chart"/></svg></button>
+      <button class="icon-btn" id="btn-trash" title="Corbeille" aria-label="Corbeille"><svg><use href="#i-trash"/></svg></button>
+      <button class="icon-btn" id="btn-backups" title="Sauvegardes" hidden><svg><use href="#i-list"/></svg></button>
+      <button class="icon-btn" id="btn-logs" title="Journal des événements" aria-label="Logs"><svg><use href="#i-list"/></svg></button>
+      <button class="icon-btn" id="btn-options" title="Préférences" aria-label="Préférences"><svg><use href="#i-settings"/></svg></button>
+      <button class="icon-btn" id="btn-info" title="Informations LibreGED NG (version et fonctionnalités)" aria-label="Informations LibreGED NG"><span class="info-letter" aria-hidden="true">i</span></button>
+    </div>
+  </div>
+</header>
+<div class="shell" id="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-header"><div><h2 id="library-title">Bibliothèque</h2><div id="file-count" class="subtle">Chargement…</div></div>
+      <div class="side-tools">
+        <button class="toolbar-trigger round-trigger" id="btn-add" type="button" title="Menu de la bibliothèque" aria-label="Menu de la bibliothèque" aria-haspopup="menu" aria-expanded="false" aria-controls="toolbar-menu" hidden><svg><use href="#i-menu"/></svg><span>Ajouter</span></button>
+        <div class="command-delegates" aria-hidden="true" hidden>
+          <button class="icon-btn" id="btn-info-library" type="button" title="Informations et version de LibreGED NG" aria-label="Informations LibreGED NG"><span class="info-letter" aria-hidden="true">i</span></button>
+          <button class="icon-btn" id="btn-create" title="Nouveau dossier"><svg><use href="#i-plus"/></svg></button>
+          <button class="icon-btn" id="btn-scan" type="button" title="Numériser un document" aria-label="Numériser un document" hidden><svg><use href="#i-scan"/></svg></button>
+          <button class="icon-btn" id="btn-import" title="Importer des fichiers"><svg><use href="#i-upload"/></svg></button>
+          <button class="icon-btn" id="btn-reindex" title="Réindexer les documents sans changer de dossier" aria-label="Réindexer les documents sans changer de dossier"><svg><use href="#i-reindex"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div class="breadcrumbs" id="breadcrumbs"><span>Documents</span></div>
+    <section class="tag-cloud-panel" id="tag-cloud-panel" aria-label="Tags de la bibliothèque">
+      <div class="tag-cloud-header"><button id="btn-toggle-tags" class="tag-cloud-toggle" type="button" aria-expanded="true" aria-controls="tag-cloud" title="Déplier ou replier les tags">Tags <svg><use href="#i-chevr"/></svg></button><div class="tag-cloud-controls"><button type="button" class="tag-cloud-reset tag-cloud-view" id="btn-tag-display" title="Afficher les tags en liste" aria-label="Afficher les tags en liste" aria-pressed="false"><svg aria-hidden="true"><use href="#i-list"/></svg></button><button type="button" class="tag-cloud-reset" id="btn-clear-tag-cloud" title="Effacer le filtre de tags — Tout afficher" aria-label="Effacer le filtre de tags et tout afficher" hidden><svg aria-hidden="true"><use href="#i-close"/></svg></button></div></div>
+      <div class="tag-cloud tag-cloud-sphere" id="tag-cloud" aria-label="Nuage de tags animé en trois dimensions"><span class="tag-cloud-empty">Aucun tag enregistré</span></div>
+    </section>
+    <div class="tree" id="tree" role="tree"><div class="skeleton">Ouverture de la bibliothèque…</div></div>
+    <div class="side-drop" id="side-drop">Déposer les fichiers ici pour les importer</div>
+    <div class="side-bottom"><div class="file-detail" id="selection-status">Sélectionnez un document dans l'arborescence.</div><div class="command-delegates" aria-hidden="true" hidden><button class="btn-text" id="btn-folder-import">Importer un dossier</button></div></div>
+  </aside>
+  <div class="splitter" id="splitter" role="separator" tabindex="0" title="Redimensionner le panneau" aria-orientation="vertical"></div>
+  <main class="main" id="main">
+    <div class="preview-head">
+      <div class="doc-heading"><div class="doc-icon"><svg><use href="#i-file"/></svg></div><div class="doc-title-wrap"><h1 id="preview-title">Bienvenue dans LibreGED NG</h1><div class="subtle" id="preview-subtitle">Votre bibliothèque est prête à être utilisée.</div></div></div>
+      <div class="doc-actions">
+        <button class="toolbar-trigger round-trigger" id="btn-more" type="button" title="Actions sur le fichier ou le dossier sélectionné" aria-label="Actions sur la sélection" disabled aria-haspopup="menu" aria-expanded="false" aria-controls="file-context-menu"><svg><use href="#i-more"/></svg><span>Actions</span></button>
+        <div class="command-delegates" aria-hidden="true" hidden>
+          <button class="icon-btn" id="btn-copy" title="Copier le chemin" disabled><svg><use href="#i-copy"/></svg></button>
+          <button class="icon-btn" id="btn-rename" title="Renommer" disabled><svg><use href="#i-edit"/></svg></button>
+          <button class="icon-btn" id="btn-move" title="Déplacer" disabled><svg><use href="#i-move"/></svg></button>
+          <button class="icon-btn danger" id="btn-delete" title="Supprimer" disabled><svg><use href="#i-trash"/></svg></button>
+          <button class="icon-btn" id="btn-folder-color" type="button" title="Couleur du dossier" aria-label="Changer la couleur du dossier" disabled><svg><use href="#i-folder"/></svg></button>
+          <span class="action-divider"></span>
+          <button class="icon-btn" id="btn-print" title="Ouvrir pour impression" disabled><svg><use href="#i-print"/></svg></button>
+          <a class="icon-btn disabled" id="btn-download" title="Télécharger le fichier"><svg><use href="#i-download"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="document-tabs" role="tablist" aria-label="Affichage du document">
+      <button type="button" class="document-tab active" role="tab" id="tab-preview" aria-selected="true" aria-controls="preview-stage" tabindex="0">Aperçu</button>
+      <button type="button" class="document-tab" role="tab" id="tab-details" aria-selected="false" aria-controls="details-stage" tabindex="-1">Fiche document</button>
+      <button type="button" class="document-tab" role="tab" id="tab-metadata" aria-selected="false" aria-controls="metadata" tabindex="-1">Métadonnées</button>
+    </div>
+    <div class="preview-stage" id="preview-stage" role="tabpanel" aria-labelledby="tab-preview">
+      <div class="welcome"><img src="/assets/logo.png" alt=""><h2>Bienvenue dans LibreGED NG</h2><p>Choisissez un document dans l'arborescence pour afficher son aperçu.</p></div>
+    </div>
+    <div class="details-stage" id="details-stage" role="tabpanel" aria-labelledby="tab-details" hidden></div>
+    <section class="metadata" id="metadata" role="tabpanel" aria-labelledby="tab-metadata" hidden>
+      <p class="meta-empty" id="meta-empty">Sélectionnez un document ou un dossier pour afficher ses métadonnées.</p>
+      <div class="meta-form" id="meta-form" hidden>
+        <div class="meta-sheet">
+          <div class="meta-grid">
+            <label class="meta-field meta-author-field"><span class="meta-label">Auteur</span><input id="meta-author" disabled placeholder="Nom de l'auteur"></label>
+            <div class="meta-field meta-tags-field">
+              <label class="meta-label" id="meta-tags-label" for="meta-tag-entry">Tags</label>
+              <div class="tag-input-shell" id="tag-input-shell">
+                <div class="tag-editor-preview" id="meta-tags-preview" aria-label="Tags du document, y compris les tags hérités"></div>
+                <input id="meta-tag-entry" type="text" maxlength="150" disabled placeholder="Ajouter un tag…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="meta-tag-suggestions" aria-label="Ajouter un tag">
+              </div>
+              <input id="meta-tags" type="hidden" disabled>
+              <small id="meta-tags-help">Tags individuels · Entrée pour ajouter</small>
+            </div>
+            <label class="meta-field meta-version-field"><span class="meta-label">Version</span><input id="meta-version" disabled placeholder="Ex. : 1.0"></label>
+
+            <label class="meta-field meta-comment"><span class="meta-label">Commentaires</span><textarea id="meta-comment" rows="3" disabled placeholder="Notes associées à ce document"></textarea></label>
+          </div>
+          <div class="meta-actions-row">
+            <p class="meta-help" id="meta-help">Informations associées au document sélectionné.</p>
+            <button class="primary small" id="btn-save" disabled><svg><use href="#i-save"/></svg> Enregistrer</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="tag-suggestions" id="meta-tag-suggestions" role="listbox" aria-label="Suggestions de tags existants" hidden></div>
+<div class="toolbar-menu" id="toolbar-menu" role="menu" hidden aria-label="Commandes de LibreGED NG"></div>
+<div class="file-context-menu" id="file-context-menu" role="menu" hidden aria-label="Actions sur la sélection"></div>
+<footer class="statusbar"><span><span class="state-dot" id="state-dot"></span><span id="status">Initialisation…</span></span><span id="index-status">Indexation</span><span id="root-label" title="Bibliothèque"></span></footer>
+<input type="file" id="scan-input" accept="image/*,application/pdf,.pdf" capture="environment" hidden><input type="file" id="file-input" multiple hidden><input type="file" id="dir-input" webkitdirectory multiple hidden><input type="file" id="restore-input" accept="application/json,.json" hidden>
+<div class="progress-stack" id="progress-stack" aria-live="polite" aria-label="Opérations en cours"></div>
+<div class="toast-stack" id="toasts" aria-live="polite"></div>
+<dialog id="generic-modal" class="modal"><form method="dialog"><div class="modal-top"><h2 id="modal-title"></h2><button class="icon-btn" value="cancel" aria-label="Fermer"><svg><use href="#i-close"/></svg></button></div><p id="modal-message"></p><label class="modal-label" id="modal-label"><span id="modal-field-label">Nom</span><input id="modal-input" autocomplete="off"></label><div class="modal-actions"><button class="secondary" value="cancel">Annuler</button><button class="primary" id="modal-confirm" value="ok">Confirmer</button></div></form></dialog>
+<dialog id="content-modal" class="modal wide"><div class="modal-top"><h2 id="content-title"></h2><button class="icon-btn" id="content-close" aria-label="Fermer"><svg><use href="#i-close"/></svg></button></div><div class="content-modal-body" id="content-body"></div></dialog>
+<div class="auth-backdrop" id="auth-overlay" hidden><form id="auth-form" class="auth-card"><img src="/assets/logo.png" alt="LibreGED NG"><h2>Connexion à LibreGED NG</h2><p>Identifiez-vous pour accéder aux dossiers autorisés.</p><label>Compte<input id="auth-username" autocomplete="username" placeholder="ex. famille" spellcheck="false"></label><label>Mot de passe<input id="auth-password" type="password" required autocomplete="current-password"></label><button type="submit" class="primary">Se connecter</button><p class="auth-error" id="auth-error" aria-live="polite"></p></form></div>
+</body>
+</html>
