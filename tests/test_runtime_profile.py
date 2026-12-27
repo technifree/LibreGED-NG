@@ -15,9 +15,9 @@ class RuntimeProfileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             data=Path(d)/'data'; root=Path(d)/'docs'; root.mkdir()
             with ProfileLock(data):
-                self.assertEqual(installed_root(data,root),root)
+                self.assertTrue(installed_root(data,root).samefile(root))
                 save_profile(data,root)
-                self.assertEqual(installed_root(data),root)
+                self.assertTrue(installed_root(data).samefile(root))
                 with self.assertRaises(ValueError): installed_root(data,Path(d)/'other')
                 root.rmdir()
                 with self.assertRaises(ValueError): installed_root(data)
