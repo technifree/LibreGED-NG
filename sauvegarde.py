@@ -147,7 +147,17 @@ def _backup_zip(root,data,out,*,_live=False,progress=None):
                     if p.is_symlink(): raise ValueError('Lien interdit : '+str(p))
                     before=p.stat()
                     times[name]=before.st_mtime_ns
-                    z.write(p,name)
+                    # ZIP names are POSIX, even when ZipInfo.from_file normalizes
+                    # the filesystem path using Windows separators. Keep both
+                    # names identical for read-after-write verification.
+                    info=zipfile.ZipInfo.from_file(p,name,strict_timestamps=False)
+                    info.filename=info.orig_filename=name
+                    if name.endswith('/'):
+                        z.writestr(info,b'')
+                    else:
+                        info.compress_type=z.compression
+                        with p.open('rb') as src_file,z.open(info,'w') as dst_file:
+                            shutil.copyfileobj(src_file,dst_file,1024*1024)
                     if not name.endswith('/'):
                         with z.open(name) as f: hashes[name]=digest(f)
                         after=p.stat()

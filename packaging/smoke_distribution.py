@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,8 +57,11 @@ def run(command, require_frozen):
                     if proc.poll() is not None:
                         log.seek(0); raise RuntimeError(log.read())
                     for asset in ('', 'app.js', 'manifest.webmanifest', 'assets/pwa-192.png'):
-                        with opener.open(origin+asset, timeout=5) as response:
-                            assert response.status == 200 and response.read(64), asset
+                        try:
+                            with opener.open(origin+asset, timeout=5) as response:
+                                assert response.status == 200 and response.read(64), asset
+                        except urllib.error.HTTPError as exc:
+                            raise RuntimeError(f'Bundled resource {asset or "/"}: HTTP {exc.code}: {exc.read(500)!r}') from exc
                     assert Path(json.loads((data/'profile.json').read_text(encoding='utf-8'))['root']).samefile(docs)
                     assert (docs/'document.txt').read_text(encoding='utf-8') == 'LibreGED test distribution'
                     print('PASS:', 'first launch' if first else 'persistent restart', flush=True)

@@ -7,6 +7,7 @@ import sqlite3
 import tempfile
 import unittest
 import zipfile
+from unittest.mock import patch
 from pathlib import Path
 from storage import Store
 from access_control import AccessControl
@@ -42,6 +43,22 @@ class BackupRestoreTests(unittest.TestCase):
             self.assertEqual(c.execute('SELECT tags,comment FROM meta').fetchone(),('Test','test'))
             self.assertEqual(c.execute('SELECT color FROM folder_colors').fetchone(),('blue',))
             self.assertTrue(c.execute("SELECT 1 FROM sqlite_master WHERE name='access_profiles'").fetchone())
+    def test_zip_names_after_windows_normalization(self):
+        original=zipfile.ZipInfo.from_file
+        def windows_info(*args,**kwargs):
+            info=original(*args,**kwargs)
+            info.orig_filename=info.filename.replace('/', '\\')
+            return info
+        with patch.object(zipfile.ZipInfo,'from_file',side_effect=windows_info):
+            self.create()
+        with zipfile.ZipFile(self.out) as archive:
+            self.assertIsNone(archive.testzip())
+            self.assertTrue(all('\\' not in name for name in archive.namelist()))
+            self.assertIn('data/ged.sqlite3',archive.namelist())
+        verify(self.out)
+        restore(self.out,self.base/'restored',self.base/'restored-data')
+        self.assertEqual((self.base/'restored/Contrats/Facture é.txt').read_bytes(),b'current')
+
     def test_active_profile_refused(self):
         with ProfileLock(self.data):
             with self.assertRaises(RuntimeError): self.create()

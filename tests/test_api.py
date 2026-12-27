@@ -57,6 +57,23 @@ class APITests(unittest.TestCase):
     def get(cls,path):return cls.request(path)
     @classmethod
     def post(cls,path,data):return cls.request(path,'POST',data)
+    @unittest.skipIf(sys.platform=='win32','POSIX bundle symlink layout')
+    def test_static_resources_symlinked_bundle(self):
+        import server
+        with tempfile.TemporaryDirectory() as name:
+            base=Path(name); resources=base/'Resources/web'; resources.mkdir(parents=True)
+            frameworks=base/'Frameworks'; frameworks.mkdir()
+            (resources/'index.html').write_text('bundle index',encoding='utf-8')
+            (frameworks/'web').symlink_to(resources,target_is_directory=True)
+            (base/'private.txt').write_text('private',encoding='utf-8')
+            (resources/'escape.html').symlink_to(base/'private.txt')
+            with patch.object(server,'WEB',frameworks/'web'):
+                with self.opener.open(self.base+'/',timeout=5) as response:
+                    self.assertEqual(response.read(),b'bundle index')
+                with self.assertRaises(urllib.error.HTTPError) as error:
+                    self.opener.open(self.base+'/escape.html',timeout=5)
+                self.assertEqual(error.exception.code,404)
+
     def test_01_bootstrap(self):
         self.assertTrue(self.get('bootstrap')['auth'])
     def test_02_browse(self):

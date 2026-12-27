@@ -42,7 +42,8 @@ from distribution_runtime import companion_command, external_environment, frozen
 from scanner_support import list_scanners, acquire_scan, ScannerError
 
 BASE=Path(__file__).resolve().parent
-WEB=BASE/'web'
+# PyInstaller macOS bundles link data from Frameworks to Resources.
+WEB=(BASE/'web').resolve()
 MAX_UPLOAD=250*1024*1024
 MAX_BODY=8*1024*1024
 MAX_BACKUP_IMPORT=4*1024*1024*1024
@@ -869,8 +870,9 @@ class Handler(BaseHTTPRequestHandler):
     def static(self,path):
         if path=='/':path='/index.html'
         if path in ('/setup.html','/setup.js','/setup.css'):raise AppError(404,'Ressource introuvable')
-        p=(WEB/path.lstrip('/')).resolve()
-        if not p.is_relative_to(WEB) or not p.is_file():raise AppError(404,'Ressource introuvable')
+        web=WEB.resolve()
+        p=(web/path.lstrip('/')).resolve()
+        if not p.is_relative_to(web) or not p.is_file():raise AppError(404,'Ressource introuvable')
         if p.suffix.lower() not in ('.html','.css','.js','.png','.ico','.svg','.webp','.webmanifest'):raise AppError(404,'Type de ressource non autorisé')
         mime=('application/manifest+json' if p.suffix.lower()=='.webmanifest' else mimetypes.guess_type(str(p))[0] or 'application/octet-stream')
         content=p.read_bytes()
