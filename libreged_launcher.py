@@ -56,6 +56,10 @@ def self_check():
 
 def main(argv=None):
     args = list(sys.argv[1:] if argv is None else argv)
+    if args and args[0] == '--server-config':
+        from server import WEB
+        from server_service import cli
+        return cli(args[1:], WEB)
     guard = None
     if sys.platform == 'win32':
         # The windowed executable shares the frozen runtime but the engine

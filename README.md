@@ -1,8 +1,12 @@
-# LibreGED NG 0.7.0-alpha4 — architecture de distribution
+# LibreGED NG 0.8.0-alpha1 — candidat Server Linux
 
 Candidat de distribution multiplateforme, basé sur le socle documentaire 0.6.0 validé. Ce dépôt fournit les sources et les constructeurs, pas les binaires. Les formats documentaires et d’archives restent communs ; le mode portable introduit des chemins relatifs dans les profils marqués (ne pas rétrograder ces profils).
 
-## Nouveau : 0.7.0-alpha4 — macOS et édition Portable
+## Nouveau : 0.8.0-alpha1 — serveur sans session graphique
+
+Configuration HTTPS non interactive au démarrage, vérification hors ligne et génération d’une unité systemd non-root. Voir [SERVER.md](SERVER.md). Service Windows/macOS, assistant final et déverrouillage autonome des sauvegardes chiffrées restent à développer.
+
+## Historique : 0.7.0-alpha4 — macOS et édition Portable
 
 - **Desktop** : DEB/AppImage Linux et EXE Windows x64 validés dans les révisions alpha2.5 et alpha3. Cette révision ajoute les constructeurs macOS Intel et Apple Silicon (DMG), à compiler et tester.
 - **Portable** : ZIP Windows, archive tar.gz contenant l'AppImage Linux et ZIP macOS, avec marqueur et chemins relatifs internes. Voir [PORTABLE.md](PORTABLE.md). Aucun profil installé n'est converti automatiquement. L'AppImage seule conserve son comportement antérieur.

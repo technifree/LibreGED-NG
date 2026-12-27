@@ -8,17 +8,21 @@ Cette révision est une **candidate de test**, pas une version 1.0. Le dépôt p
 |---|---|---|---|
 | Desktop | EXE | DEB / AppImage (profil utilisateur) | DMG / APP |
 | Portable | ZIP | tar.gz (AppImage + profil local) | ZIP / APP |
-| Server | Service Windows à intégrer | Service systemd à formaliser | Service launchd à intégrer |
+| Server | Service Windows à intégrer | Unité systemd générable, recette réelle à faire | Service launchd à intégrer |
 
 Le mode Server est prévu au jalon 0.8.0. L’accès Web depuis Windows/macOS à un serveur Linux n’implique pas que le service serveur soit validé nativement sur ces systèmes.
 
-## Alpha4 : recette immédiate
+## Alpha4 : recette de référence (compilations CI réussies)
 
 1. Créer une branche `dev-0.7.0-alpha4` depuis le commit alpha3 corrigé et validé.
 2. Appliquer le correctif des sources, vérifier le diff puis pousser. Vérifier les quatre constructions natives (Linux, Windows, macOS Intel, macOS ARM64). Les workflows macOS et Linux ciblent la branche de développement, pour limiter les compilations privées inutiles.
 3. Télécharger les artefacts et vérifier les SHA-256. Tester les paquets sur des postes propres, sans environnement Python. Ne pas utiliser une bibliothèque de production. Vérifier aussi mise à jour et désinstallation.
 4. Tester les éditions Portable après un déplacement réel, puis sur un autre ordinateur de la même plateforme et avec changement de lettre de lecteur Windows. Vérifier les sauvegardes, métadonnées et coexistence avec le profil Desktop. Le test automatisé déplace un dossier sur le même système de fichiers, pas une clé USB entre deux machines.
 5. macOS : valider la vraie ouverture Finder, les permissions, le Companion, les deux architectures et l’intégration graphique. Le candidat actuel a un contrôleur visible et le navigateur système. L'UX native n'est pas encore équivalente à celle de Linux/Windows.
+
+## 0.8.0-alpha1
+
+Voir `SERVER.md` : configuration HTTPS hors interface et unité systemd. La recette sur un serveur réel, les services Windows/macOS, l’assistant graphique et les sauvegardes chiffrées autonomes restent ouverts.
 
 ## Avant une publication grand public
 

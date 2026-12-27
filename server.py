@@ -48,7 +48,7 @@ MAX_UPLOAD=250*1024*1024
 MAX_BODY=8*1024*1024
 MAX_BACKUP_IMPORT=4*1024*1024*1024
 MAX_DOWNLOAD_RANGE=16*1024*1024
-APP_VERSION='0.7.0-alpha4'
+APP_VERSION='0.8.0-alpha1'
 MAX_NATIVE_SIZE=MAX_UPLOAD
 NATIVE_TICKET_TTL=90
 NATIVE_WRITE_TTL=4*60*60
@@ -1215,6 +1215,8 @@ def main():
     parser.add_argument('--network',action='store_true',help='Autoriser les clients du réseau (authentification obligatoire)')
     parser.add_argument('--desktop-ui',action='store_true',help=argparse.SUPPRESS)
     parser.add_argument('--desktop-pipe',action='store_true',help=argparse.SUPPRESS)
+    parser.add_argument('--server-mount',help='Point de montage NAS requis au démarrage du service (Linux)')
+    parser.add_argument('--server-service',action='store_true',help='Démarrer un profil HTTPS existant sans interface ni saisie')
     parser.add_argument('--no-browser',action='store_true',help='Ne pas ouvrir le navigateur')
     parser.add_argument('--https-cert',help='Certificat TLS (PEM) en mode réseau')
     parser.add_argument('--https-key',help='Clé privée TLS (PEM) en mode réseau')
@@ -1222,6 +1224,12 @@ def main():
     parser.add_argument('--hostname',help='Nom DNS ou IPv4 privée autorisé en mode réseau historique')
     parser.add_argument('--reset-admin-password',action='store_true',help='Réinitialiser hors ligne le mot de passe administrateur du profil réseau installé')
     args=parser.parse_args()
+    if args.server_mount and not args.server_service:
+        parser.error('--server-mount requires --server-service')
+    if args.server_service:
+        if not args.installed or not args.data or any((args.root,args.network,args.https_cert,args.https_key,args.allow_insecure_lan,args.hostname,args.port is not None,args.reset_admin_password,args.desktop_ui,args.desktop_pipe)):
+            parser.error('--server-service requires --installed --data and an existing HTTPS profile; no overrides')
+        args.no_browser=True
     stop_event=None
     if args.desktop_pipe:
         if not args.desktop_ui or sys.stdin is None:
@@ -1242,6 +1250,11 @@ def main():
                     if args.root:raise ValueError('Profil actif basculé : ne pas préciser --root / Switched profile: omit --root')
                     locks.enter_context(ProfileLock(data))
             profile=load_profile(data) if args.installed else None
+            if args.server_service:
+                from server_service import require_network, require_mount
+                service_root, _ = require_network(data,WEB)
+                if args.server_mount:
+                    require_mount(service_root,args.server_mount)
             if args.reset_admin_password:
                 if not args.installed or not profile or profile.get('setup',{}).get('mode')!='network':
                     raise ValueError('Récupération réservée à un profil réseau installé existant')

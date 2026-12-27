@@ -1,4 +1,4 @@
-# LibreGED NG Portable — candidat 0.7.0-alpha4
+# LibreGED NG Portable — candidat 0.8.0-alpha1
 
 **Extraire l'archive entière**, dans un dossier accessible en écriture. Ne pas lancer depuis le gestionnaire d'archives ou une image disque en lecture seule. Le fichier `LibreGED.portable` identifie le mode portable. Conserver ce fichier à côté du programme, ainsi que `Data`, `Documents` et `Sauvegardes`.
 

@@ -139,7 +139,7 @@ class NativeCompanionAPITests(unittest.TestCase):
     def test_01_health_is_public_but_does_not_expose_documents(self):
         code,data,_=self.raw(urllib.request.build_opener(),'native/health')
         self.assertEqual(code,200)
-        self.assertEqual(data,{'app':'LibreGED NG','version':'0.7.0-alpha4','native_protocol':1})
+        self.assertEqual(data,{'app':'LibreGED NG','version':'0.8.0-alpha1','native_protocol':1})
 
     def test_02_companion_package_is_downloadable_after_authentication(self):
         code,content,headers=self.raw(self.admin[0],'native/companion-package')

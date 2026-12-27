@@ -12,10 +12,10 @@ exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='LibreGED-NG',
     console=False, upx=False, target_arch=platform.machine())
 coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name='LibreGED-NG')
 app = BUNDLE(coll, name='LibreGED NG.app', icon=str(ROOT/'packaging/libreged.icns'),
-    bundle_identifier='org.technifree.libreged-ng', version='0.7.0',
+    bundle_identifier='org.technifree.libreged-ng', version='0.8.0',
     info_plist={'CFBundleDisplayName':'LibreGED NG','NSHighResolutionCapable':True})
 
 # Distinct LaunchServices identifier so Desktop and Portable can coexist.
 portable_app = BUNDLE(coll, name='LibreGED NG Portable.app', icon=str(ROOT/'packaging/libreged.icns'),
-    bundle_identifier='org.technifree.libreged-ng.portable', version='0.7.0',
+    bundle_identifier='org.technifree.libreged-ng.portable', version='0.8.0',
     info_plist={'CFBundleDisplayName':'LibreGED NG Portable','NSHighResolutionCapable':True})
