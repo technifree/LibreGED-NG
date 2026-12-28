@@ -1,8 +1,8 @@
-# LibreGED NG 0.8.0-alpha1 — candidat Server Linux
+# LibreGED NG 0.8.0-alpha2 — candidat Server Linux
 
 Candidat de distribution multiplateforme, basé sur le socle documentaire 0.6.0 validé. Ce dépôt fournit les sources et les constructeurs, pas les binaires. Les formats documentaires et d’archives restent communs ; le mode portable introduit des chemins relatifs dans les profils marqués (ne pas rétrograder ces profils).
 
-## Nouveau : 0.8.0-alpha1 — serveur sans session graphique
+## Nouveau : 0.8.0-alpha2 — serveur sans session graphique
 
 Configuration HTTPS non interactive au démarrage, vérification hors ligne et génération d’une unité systemd non-root. Voir [SERVER.md](SERVER.md). Service Windows/macOS, assistant final et déverrouillage autonome des sauvegardes chiffrées restent à développer.
 
@@ -169,3 +169,5 @@ On subsequent launches, use the same launcher and original `--data`, without `--
 The Restore tab shows the previous profile and the last safety archive, which can be selected for another recovery. If the engine cannot start after switching, stop it, open `RECUPERATION.sh`, `RECUPERATION.command` or `RECUPERATION.bat`, choose the original launch profile and select **Reactivate previous profile**. The previous database is checked and the selector is changed without deleting files. The next launch restores the previous accounts, passwords and settings. This requires a readable selector and available previous profile. Installed desktop shortcuts remain planned.
 
 Native Windows/macOS tests, physical replacement preserving the exact NAS path, and independent document/data destination selection remain open. Do not use this alpha with a production library.
+
+Server setup: [SERVER.md](SERVER.md) (FR), [SERVER_EN.md](SERVER_EN.md) (EN). Alpha2 includes console and graphical provisioning; native Windows service not yet available.

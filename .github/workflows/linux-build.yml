@@ -34,6 +34,7 @@ jobs:
       - name: Targeted source tests
         run: |
           python -m unittest discover -s tests -p test_server_service.py -v
+          python -m unittest discover -s tests -p test_server_setup_cli.py -v
           python -m unittest discover -s tests -p test_portable_mode.py -v
           python -m unittest discover -s tests -p test_runtime_profile.py -v
           dbus-run-session -- python tests/smoke_native_tray_dbus.py
@@ -42,6 +43,10 @@ jobs:
         run: python packaging/build.py
       - name: DEB package
         run: python packaging/build_linux.py --format deb
+      - name: Installed DEB and systemd service lifecycle
+        run: |
+          sudo apt-get install -y ./dist/linux-packages/*.deb
+          bash packaging/smoke_server_systemd.sh
       - name: Fetch official appimagetool (preview builds)
         run: |
           curl --fail --location --retry 3 -o "$RUNNER_TEMP/appimagetool-x86_64.AppImage" https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage

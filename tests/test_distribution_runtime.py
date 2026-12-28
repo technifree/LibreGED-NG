@@ -54,7 +54,7 @@ class DistributionTests(unittest.TestCase):
     def test_source_self_check(self):
         proc = subprocess.run([sys.executable, str(ROOT / 'libreged_launcher.py'), '--self-check'], cwd=ROOT.parent, capture_output=True, text=True, check=True, timeout=30)
         report = json.loads(proc.stdout)
-        self.assertEqual(report['version'], '0.8.0-alpha1')
+        self.assertEqual(report['version'], '0.8.0-alpha2')
         self.assertIs(report['frozen'], False)
         self.assertTrue(report['crypto'] and report['resources'])
 

@@ -1,4 +1,4 @@
-# LibreGED NG v0.8.0-alpha1 — Préparation de la distribution autonome
+# LibreGED NG v0.8.0-alpha2 — Préparation de la distribution autonome
 
 Candidat macOS Intel/ARM64 et Portable : lire `MACOS.md`, `PORTABLE.md` et `RELEASE_CHECKLIST.md` ; pour Windows, voir `WINDOWS.md`. La version Linux alpha2.5 a été validée sous LMDE/Cinnamon/X11. Version consolidée sur la base de l’alpha6.3 validée sous LMDE. Les sections historiques suivantes ne sont pas des instructions de mise à jour de cette archive complète. Accueil à deux actions, réglages séparés, restauration guidée et destination automatique. La restauration conserve les originaux. Import Web limité à 4 Gio ; chemins serveur et historique également disponibles. Les lanceurs de récupération hors ligne restent disponibles. Voir `GUIDE_SAUVEGARDE.md` pour l’installation de la dépendance facultative, la sauvegarde, le déverrouillage après redémarrage et la restauration. Le mot de passe de sauvegarde est indépendant de celui du compte administrateur. Les archives ZIP des alpha1/alpha2 restent prises en charge.
 
@@ -207,3 +207,5 @@ Au prochain démarrage, utilisez exactement le même lanceur et le même `--data
 L’onglet Restauration indique le profil précédent et la dernière archive de sécurité. Vous pouvez sélectionner cette archive pour restaurer à nouveau. Si le moteur ne démarre plus après un basculement, arrêtez-le, ouvrez `RECUPERATION.sh` (Linux), `RECUPERATION.command` (macOS) ou `RECUPERATION.bat` (Windows), sélectionnez le profil de lancement initial et choisissez **Réactiver le profil précédent**. Le moteur doit être arrêté ; la base précédente est vérifiée et le sélecteur est modifié sans supprimer de documents. Au prochain démarrage, les anciens comptes, mots de passe et réglages seront réactivés. Cette opération requiert un sélecteur lisible et un profil précédent disponible. Le raccourci système définitif reste à intégrer aux installateurs.
 
 Les tests natifs Windows/macOS, le remplacement physique en conservant exactement le chemin NAS et l’intégration d’un mécanisme de sélection de dossiers séparés pour documents et données restent ouverts. N’utilisez pas cette alpha sur votre bibliothèque de production.
+
+Installation Server en console et graphique : [SERVER.md](SERVER.md). Guide anglais : [SERVER_EN.md](SERVER_EN.md). Le service Windows natif reste à intégrer.

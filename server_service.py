@@ -86,18 +86,41 @@ def linux_unit(data, user, executable, source=None, mount=None):
 
 def cli(args, web):
     parser = argparse.ArgumentParser(description='LibreGED NG Server / Configuration hors interface graphique')
-    parser.add_argument('action', choices=['prepare','check','systemd'])
-    parser.add_argument('--data', required=True)
+    parser.add_argument('action', choices=['prepare','check','systemd','interactive','gui','launchd'])
+    parser.add_argument('--data')
+    parser.add_argument('--lang', choices=['fr','en'], default='fr')
+    parser.add_argument('--password-stdin', action='store_true', help='Read one password line from stdin for automation')
     parser.add_argument('--root'); parser.add_argument('--hostname'); parser.add_argument('--cert'); parser.add_argument('--key')
     parser.add_argument('--port', type=int, default=8765); parser.add_argument('--user'); parser.add_argument('--mount-point')
     opts = parser.parse_args(args)
     try:
+        if opts.action in ('interactive','gui'):
+            from server_setup_cli import interactive, graphical
+            return (interactive if opts.action == 'interactive' else graphical)(web, opts.lang)
+        if not opts.data:
+            raise ValueError('--data required')
         if opts.action == 'prepare':
             if not all((opts.root,opts.hostname,opts.cert,opts.key)) or not 1 <= opts.port <= 65535:
                 raise ValueError('Paramètres réseau incomplets / Missing network settings')
-            password = getpass.getpass('Mot de passe administrateur / Administrator password: ')
-            confirmation = getpass.getpass('Confirmation: ')
-            root, settings = prepare(opts.data, web, dict(root=opts.root, hostname=opts.hostname, cert=opts.cert,key=opts.key,password=password,confirmation=confirmation),opts.port)
+            if opts.password_stdin:
+                password = sys.stdin.readline(1024).rstrip('\r\n')
+                confirmation = password
+            else:
+                if not sys.stdin.isatty():
+                    raise ValueError('Terminal interactif requis / Use --password-stdin for automation')
+                password = getpass.getpass('Mot de passe administrateur / Administrator password: ')
+                confirmation = getpass.getpass('Confirmation: ')
+            from server_setup_cli import provision
+            root, settings = provision(opts.data, web, dict(root=opts.root, hostname=opts.hostname, cert=opts.cert,key=opts.key,password=password,confirmation=confirmation),opts.port)
+        elif opts.action == 'launchd':
+            if sys.platform != 'darwin' or not opts.user:
+                raise ValueError('macOS and --user required')
+            import pwd
+            if pwd.getpwnam(opts.user).pw_uid == 0:
+                raise ValueError('Root forbidden')
+            from distribution_runtime import frozen
+            print(launchd_unit(opts.data, opts.user, sys.executable, None if frozen() else Path(__file__).with_name('libreged_launcher.py')), end='')
+            return 0
         elif opts.action == 'check':
             root, settings = check(opts.data, web)
         else:
@@ -112,5 +135,17 @@ def cli(args, web):
         print(f"Profil HTTPS prêt / HTTPS profile ready: https://{settings['hostname']}:{settings['port']}/")
         print(f'Documents: {root}')
         return 0
-    except (OSError,ValueError,RuntimeError,KeyError) as exc:
+    except (OSError,ValueError,RuntimeError,KeyError,EOFError) as exc:
         parser.exit(1,f'LibreGED Server: {exc}\n')
+
+
+def launchd_unit(data, user, executable, source=None):
+    import plistlib
+    if not re.fullmatch(r'[a-zA-Z_][a-zA-Z0-9_-]*', user) or user == 'root':
+        raise ValueError('Non-root service account required')
+    args = [str(Path(executable).resolve())]
+    if source: args.append(str(Path(source).resolve()))
+    args += ['--server-service', '--data', str(Path(data).resolve())]
+    return plistlib.dumps(dict(Label='org.technifree.libreged-ng.server', UserName=user,
+        ProgramArguments=args, RunAtLoad=True, KeepAlive={'SuccessfulExit':False},
+        ThrottleInterval=10, ExitTimeOut=180, Umask=0o077)).decode('utf-8')

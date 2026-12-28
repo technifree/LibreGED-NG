@@ -88,12 +88,13 @@ exec /opt/libreged-ng/LibreGED-NG "$@"
     write(root/'usr/share/applications/libreged-ng.desktop', desktop(appimage=appimage))
     if not appimage:
         write(root/'usr/share/applications/libreged-ng-recovery.desktop', desktop(True))
+        write(root/'usr/bin/libreged-server', '#!/bin/sh\nexec /opt/libreged-ng/LibreGED-NG --server-config "$@"\n', True)
     icon = root/'usr/share/icons/hicolor/512x512/apps/libreged-ng.png'
     icon.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT/'web/assets/pwa-512.png', icon)
     docs = root/'usr/share/doc/libreged-ng'
     docs.mkdir(parents=True, exist_ok=True)
-    for name in ('README.md','LISEZMOI.md','DISTRIBUTION.md','GUIDE_SAUVEGARDE.md','GUIDE_SAUVEGARDE_EN.md','GUIDE_RESEAU.md','GUIDE_COMPANION.md'):
+    for name in ('README.md','LISEZMOI.md','DISTRIBUTION.md','GUIDE_SAUVEGARDE.md','GUIDE_SAUVEGARDE_EN.md','GUIDE_RESEAU.md','GUIDE_COMPANION.md','SERVER.md','SERVER_EN.md'):
         shutil.copyfile(ROOT/name, docs/name)
     if appimage:
         write(root/'AppRun', '''#!/bin/sh

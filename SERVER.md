@@ -1,6 +1,6 @@
-# LibreGED NG 0.8.0-alpha1 : Server Linux (candidat technique)
+# LibreGED NG 0.8.0-alpha2 : Server Linux (candidat technique)
 
-Ce jalon ne remplace pas l'installation de production. Il ajoute un mode de démarrage dédié, sans navigateur et sans saisie au démarrage, à l'exécutable commun. Les commandes ci-dessous sont réservées à un serveur de recette. Le futur assistant graphique, le service Windows et launchd ne sont pas inclus. Aucun port n'est ouvert par le constructeur et aucune unité n'est installée automatiquement.
+Ce jalon ne remplace pas l'installation de production. Il ajoute un mode de démarrage dédié, sans navigateur et sans saisie au démarrage, à l'exécutable commun. Les commandes ci-dessous sont réservées à un serveur de recette. L’assistant de création de profil et l’export launchd sont inclus ; le service Windows natif reste à développer. Aucun port n'est ouvert par le constructeur et aucune unité n'est installée automatiquement.
 
 ## Préparer une bibliothèque de recette
 
@@ -55,4 +55,23 @@ Après validation uniquement, `sudo systemctl enable libreged-ng-test.service` a
 
 ## English summary
 
-This technical preview adds a headless HTTPS-only service entry point, offline profile validation and a non-root systemd unit generator. Use an isolated test profile, an existing trusted certificate and a locally stored SQLite database. Only documents may reside on NAS. The optional Linux mount guard rejects startup when the specified mount is absent. The commands above are for a developer/admin test, not a finished graphical installer. Windows services, macOS launchd, certificate provisioning, unattended encrypted backups and real service lifecycle tests remain outstanding.
+This technical preview adds a headless HTTPS-only service entry point, offline profile validation and a non-root systemd unit generator. Use an isolated test profile, an existing trusted certificate and a locally stored SQLite database. Only documents may reside on NAS. The optional Linux mount guard rejects startup when the specified mount is absent. The commands above are for a developer/admin test, not a finished graphical installer. Native Windows services, macOS launchd execution, certificate provisioning, unattended encrypted backups and real service lifecycle tests remain outstanding.
+
+## Assistant alpha2 (sans interface graphique ou graphique)
+
+Après installation du DEB, sous le compte non privilégié qui exécutera le service :
+
+```sh
+libreged-server interactive --lang fr
+libreged-server check --data /CHEMIN/Data
+```
+
+Sur un bureau, `libreged-server gui --lang fr` ouvre le formulaire. Les deux méthodes créent uniquement un profil neuf. Le certificat doit déjà exister, être en cours de validité et couvrir le nom DNS/IP dans son SAN. La confiance de la chaîne doit être vérifiée depuis les clients. Aucun secret ne doit figurer dans les arguments. Pour automatiser, utiliser `prepare` avec les paramètres ci-dessus et `--password-stdin`, en alimentant stdin depuis un gestionnaire de secrets (pas de mot de passe dans l'historique shell).
+
+Pour le DEB, remplacer dans les commandes précédentes `python3 libreged_launcher.py --server-config` par `libreged-server`. L'unité générée doit être inspectée avant installation. Utiliser uniquement le programme installé à un emplacement administré. Pour l'administration, utiliser `systemctl start/stop/restart/status libreged-ng-test.service` et `journalctl -u libreged-ng-test.service`. Ne pas supprimer le profil lors de la désinstallation.
+
+## Windows et macOS (candidats)
+
+Sous Windows, utiliser PowerShell et le chemin absolu de `LibreGED-NG.exe` (exécutable console du paquet) suivi de `--server-config interactive --lang fr`, puis `--server-config check --data C:\CHEMIN\Data`. Lancer `--server-service --data C:\CHEMIN\Data` en premier plan sous le compte dédié. Le service SCM Windows n'est pas encore fourni ; ne pas enregistrer directement cet exécutable avec sc.exe. Pour un NAS, utiliser un chemin UNC et vérifier les droits du compte de service ; les lecteurs mappés d'une session ne sont pas garantis.
+
+Sur macOS, depuis Terminal, utiliser `/Applications/LibreGED\ NG.app/Contents/MacOS/LibreGED-NG --server-config interactive --lang fr`. La commande `--server-config launchd --data /CHEMIN/Data --user COMPTE` exporte un plist à examiner. Un administrateur devra installer ce plist dans `/Library/LaunchDaemons` avec propriétaire root:wheel et mode 0644, après avoir vérifié que le programme est installé dans un emplacement administré et que le compte non-root a les droits nécessaires. La recette launchd réelle reste à faire. Ne pas utiliser un LaunchAgent pour un démarrage sans session. Ne pas activer un service non testé sur la bibliothèque de production.
