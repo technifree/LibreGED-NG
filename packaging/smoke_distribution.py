@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import platform
 from pathlib import Path
 import socket
 import subprocess
@@ -13,6 +14,25 @@ import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def startup_timeout():
+    # Intel hosted macOS runners can take over a minute to start the engine.
+    return 120 if sys.platform == 'darwin' and platform.machine() == 'x86_64' else 25
+
+
+def startup_diagnostic(proc, log, data, port, elapsed, last_error):
+    log.flush()
+    log.seek(0)
+    engine_log = log.read()[-12000:]
+    try:
+        profile_log = (data / 'libreged.log').read_text(encoding='utf-8', errors='replace')[-12000:]
+    except OSError as exc:
+        profile_log = f'Unavailable: {exc}'
+    return (f'Engine startup failed after {elapsed:.1f}s; port={port}; '
+            f'pid={proc.pid}; returncode={proc.poll()}; last probe={last_error}\n'
+            f'--- process output ---\n{engine_log or "(empty)"}\n'
+            f'--- engine log ---\n{profile_log or "(empty)"}')
 
 
 def run(command, require_frozen):
@@ -40,7 +60,11 @@ def run(command, require_frozen):
                                         stdin=subprocess.PIPE if sys.platform == 'win32' else subprocess.DEVNULL)
                 try:
                     origin = f'http://127.0.0.1:{port}/'
-                    deadline = time.monotonic() + 25
+                    started = time.monotonic()
+                    budget = startup_timeout()
+                    deadline = started + budget
+                    last_error = 'No response yet'
+                    print(f'Waiting for engine: port={port}, timeout={budget}s, first={first}', flush=True)
                     while time.monotonic() < deadline:
                         if proc.poll() is not None:
                             break
@@ -49,13 +73,15 @@ def run(command, require_frozen):
                                 info = json.load(response)
                             if info.get('version') == report['version'] and info.get('root') and Path(info['root']).samefile(docs):
                                 break
-                        except (OSError, ValueError):
-                            pass
+                            last_error = f'Unexpected bootstrap: version={info.get("version")!r}, root={info.get("root")!r}'
+                        except (OSError, ValueError) as exc:
+                            last_error = repr(exc)
                         time.sleep(.15)
                     else:
-                        raise RuntimeError('Engine startup timeout')
+                        raise RuntimeError(startup_diagnostic(proc, log, data, port, time.monotonic()-started, last_error))
                     if proc.poll() is not None:
-                        log.seek(0); raise RuntimeError(log.read())
+                        raise RuntimeError(startup_diagnostic(proc, log, data, port, time.monotonic()-started, last_error))
+                    print(f'Engine ready in {time.monotonic()-started:.1f}s', flush=True)
                     for asset in ('', 'app.js', 'manifest.webmanifest', 'assets/pwa-192.png'):
                         try:
                             with opener.open(origin+asset, timeout=5) as response:
