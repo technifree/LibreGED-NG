@@ -39,6 +39,8 @@ jobs:
           python -m unittest discover -s tests -p test_runtime_profile.py -v
           dbus-run-session -- python tests/smoke_native_tray_dbus.py
           python -m unittest discover -s tests -p test_linux_packaging.py -v
+      - name: Managed engine graceful stop test
+        run: python -m unittest discover -s tests -p test_managed_service_stop.py -v
       - name: Native bundle and smoke test
         run: python packaging/build.py
       - name: DEB package

@@ -48,7 +48,7 @@ MAX_UPLOAD=250*1024*1024
 MAX_BODY=8*1024*1024
 MAX_BACKUP_IMPORT=4*1024*1024*1024
 MAX_DOWNLOAD_RANGE=16*1024*1024
-APP_VERSION='0.8.0-alpha2'
+APP_VERSION='0.8.0-alpha3'
 MAX_NATIVE_SIZE=MAX_UPLOAD
 NATIVE_TICKET_TTL=90
 NATIVE_WRITE_TTL=4*60*60
@@ -1206,7 +1206,7 @@ class Server(ThreadingHTTPServer):
         # Les véritables exceptions serveur restent visibles dans les logs.
         self.app.log.exception('Erreur HTTP inattendue (client %s)',client_address)
 
-def main():
+def main(argv=None, *, service_stop_event=None):
     parser=argparse.ArgumentParser(description='LibreGED NG – GED portable autonome')
     parser.add_argument('--root',help='Répertoire des documents')
     parser.add_argument('--data',help='Répertoire base, journaux et cache')
@@ -1223,14 +1223,16 @@ def main():
     parser.add_argument('--allow-insecure-lan',action='store_true',help='Accepter HTTP non chiffré sur un LAN de confiance (déconseillé)')
     parser.add_argument('--hostname',help='Nom DNS ou IPv4 privée autorisé en mode réseau historique')
     parser.add_argument('--reset-admin-password',action='store_true',help='Réinitialiser hors ligne le mot de passe administrateur du profil réseau installé')
-    args=parser.parse_args()
+    args=parser.parse_args(argv)
+    if service_stop_event is not None and not args.server_service:
+        parser.error("Service stop event requires --server-service")
     if args.server_mount and not args.server_service:
         parser.error('--server-mount requires --server-service')
     if args.server_service:
         if not args.installed or not args.data or any((args.root,args.network,args.https_cert,args.https_key,args.allow_insecure_lan,args.hostname,args.port is not None,args.reset_admin_password,args.desktop_ui,args.desktop_pipe)):
             parser.error('--server-service requires --installed --data and an existing HTTPS profile; no overrides')
         args.no_browser=True
-    stop_event=None
+    stop_event=service_stop_event
     if args.desktop_pipe:
         if not args.desktop_ui or sys.stdin is None:
             parser.error('--desktop-pipe requires a desktop controller with an inherited input pipe')
@@ -1369,7 +1371,8 @@ def run_server(args,root,data,password,settings=None,setup_status=None,anchor=No
         threading.Timer(0.7,lambda:open_browser(url)).start()
     def stop(signum, frame):
         raise KeyboardInterrupt
-    signal.signal(signal.SIGTERM,stop)
+    if threading.current_thread() is threading.main_thread():
+        signal.signal(signal.SIGTERM,stop)
     app.backups.launch()
     if getattr(args,'desktop_ui',False):
         print('Desktop interface ready : '+url, flush=True)

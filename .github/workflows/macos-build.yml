@@ -45,8 +45,12 @@ jobs:
           python -m unittest discover -s tests -p test_macos_distribution.py -v
       - name: Server configuration source tests
         run: python -m unittest discover -s tests -p test_server_setup_cli.py -v
+      - name: Managed engine graceful stop test
+        run: python -m unittest discover -s tests -p test_managed_service_stop.py -v
       - name: Freeze and smoke test native app
         run: python packaging/build.py
+      - name: Native Server service lifecycle
+        run: python packaging/smoke_server_native.py
       - name: Build DMG and portable ZIP
         run: python packaging/build_macos.py
       - name: Verify portable library relocation

@@ -1,6 +1,6 @@
 # LibreGED NG — Distribution autonome
 
-Version courante des sources : 0.8.0-alpha2 (candidat technique Server Linux, voir `SERVER.md`). Les quatre constructions alpha4 ont réussi en CI ; la recette macOS sur poste réel reste ouverte. Voir `WINDOWS.md`, `MACOS.md`, `PORTABLE.md` et `RELEASE_CHECKLIST.md`. Les sections ci-dessous décrivent les jalons Linux historiques ; le DEB et l’AppImage alpha2.5 ont été validés par Vince sur LMDE/Cinnamon/X11 avec Vivaldi.
+Version courante des sources : 0.8.0-alpha3 (candidat technique Server Linux, voir `SERVER.md`). Les quatre constructions alpha4 ont réussi en CI ; la recette macOS sur poste réel reste ouverte. Voir `WINDOWS.md`, `MACOS.md`, `PORTABLE.md` et `RELEASE_CHECKLIST.md`. Les sections ci-dessous décrivent les jalons Linux historiques ; le DEB et l’AppImage alpha2.5 ont été validés par Vince sur LMDE/Cinnamon/X11 avec Vivaldi.
 
 ## Statut de cette livraison
 

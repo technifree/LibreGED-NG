@@ -1,10 +1,10 @@
-# LibreGED NG 0.8.0-alpha2 — candidat Server Linux
+# LibreGED NG 0.8.0-alpha3 — candidat Server multiplateforme
 
 Candidat de distribution multiplateforme, basé sur le socle documentaire 0.6.0 validé. Ce dépôt fournit les sources et les constructeurs, pas les binaires. Les formats documentaires et d’archives restent communs ; le mode portable introduit des chemins relatifs dans les profils marqués (ne pas rétrograder ces profils).
 
-## Nouveau : 0.8.0-alpha2 — serveur sans session graphique
+## Nouveau : 0.8.0-alpha3 — serveur sans session graphique
 
-Configuration HTTPS non interactive au démarrage, vérification hors ligne et génération d’une unité systemd non-root. Voir [SERVER.md](SERVER.md). Service Windows/macOS, assistant final et déverrouillage autonome des sauvegardes chiffrées restent à développer.
+Configuration HTTPS non interactive au démarrage, vérification hors ligne et génération d’une unité systemd non-root. Voir [SERVER.md](SERVER.md). Service Windows SCM et recette CI launchd ajoutés en alpha3 ; validation réelle, installateurs finaux et déverrouillage autonome des sauvegardes chiffrées restent nécessaires.
 
 ## Historique : 0.7.0-alpha4 — macOS et édition Portable
 
@@ -170,4 +170,4 @@ The Restore tab shows the previous profile and the last safety archive, which ca
 
 Native Windows/macOS tests, physical replacement preserving the exact NAS path, and independent document/data destination selection remain open. Do not use this alpha with a production library.
 
-Server setup: [SERVER.md](SERVER.md) (FR), [SERVER_EN.md](SERVER_EN.md) (EN). Alpha2 includes console and graphical provisioning; native Windows service not yet available.
+Server setup: [SERVER.md](SERVER.md) (FR), [SERVER_EN.md](SERVER_EN.md) (EN). Alpha3 includes console and graphical provisioning and a native Windows service candidate.

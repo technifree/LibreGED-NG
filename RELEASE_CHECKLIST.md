@@ -20,7 +20,7 @@ Le mode Server est prévu au jalon 0.8.0. L’accès Web depuis Windows/macOS à
 4. Tester les éditions Portable après un déplacement réel, puis sur un autre ordinateur de la même plateforme et avec changement de lettre de lecteur Windows. Vérifier les sauvegardes, métadonnées et coexistence avec le profil Desktop. Le test automatisé déplace un dossier sur le même système de fichiers, pas une clé USB entre deux machines.
 5. macOS : valider la vraie ouverture Finder, les permissions, le Companion, les deux architectures et l’intégration graphique. Le candidat actuel a un contrôleur visible et le navigateur système. L'UX native n'est pas encore équivalente à celle de Linux/Windows.
 
-## 0.8.0-alpha2
+## 0.8.0-alpha3
 
 Voir `SERVER.md` : configuration HTTPS hors interface et unité systemd. La recette sur un serveur réel, les services Windows/macOS, l’assistant graphique et les sauvegardes chiffrées autonomes restent ouverts.
 

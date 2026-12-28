@@ -40,8 +40,12 @@ jobs:
         run: python -m unittest discover -s tests -p test_server_setup_cli.py -v
       - name: Portable source tests
         run: python -m unittest discover -s tests -p test_portable_mode.py -v
+      - name: Managed engine graceful stop test
+        run: python -m unittest discover -s tests -p test_managed_service_stop.py -v
       - name: Freeze engine and graphical launcher
         run: python packaging/build.py
+      - name: Native Server service lifecycle
+        run: python packaging/smoke_server_native.py
       - name: Build Inno Setup installer
         shell: pwsh
         run: |
@@ -60,11 +64,14 @@ jobs:
         run: python packaging/build_portable.py
       - name: Portable relocation test
         run: python packaging/smoke_portable.py --archive-dir dist/portable-packages
+      - name: Archive separate Windows Server test bundle
+        run: python -c "import shutil; from server import APP_VERSION; shutil.make_archive('dist/LibreGED-NG-'+APP_VERSION+'-windows-x64-server', 'zip', 'dist/LibreGED-NG')"
       - name: Upload Windows test installer (no GitHub Release)
         uses: actions/upload-artifact@v6
         with:
           name: LibreGED-NG-Windows-x64
           path: |
+            dist/*-windows-x64-server.zip
             dist/windows-packages/*.exe
             dist/windows-packages/*.sha256
             dist/LibreGED-NG/build-report.json

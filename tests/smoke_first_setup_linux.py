@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory() as tmp:
         req=urllib.request.Request(origin+'/api/finish',data=json.dumps({'mode':'local','root':str(docs),'create':False}).encode(),headers={'Origin':origin,'X-LibreGED-Setup':token,'Content-Type':'application/json'})
         with urllib.request.urlopen(req,timeout=5) as r:assert json.load(r)['ok']
         app_url=waitline(proc,q,r'LibreGED NG \| (http://127\.0\.0\.1:\d+/)')
-        result=get(app_url+'api/bootstrap');assert result['auth'] and result['root']==str(docs) and result['version']=='0.8.0-alpha2',result
+        result=get(app_url+'api/bootstrap');assert result['auth'] and result['root']==str(docs) and result['version']=='0.8.0-alpha3',result
         assert (docs/'document.txt').read_text()=='Conserver ce document';assert json.loads((data/'profile.json').read_text())['setup']=={'mode':'local'}
         print('PASS: premier lancement via HTTP et document intact',flush=True)
     finally:stop(proc)

@@ -1,4 +1,4 @@
-# LibreGED NG Server — alpha2
+# LibreGED NG Server — alpha3
 
 Use a new test library and a dedicated unprivileged account. Keep SQLite and profile data on a local disk; documents may reside on a system-mounted NAS. Keep TLS keys outside the library. Obtain a trusted certificate with a SAN matching the private network hostname/IP; no automatic certificate issuance or renewal is included.
 
@@ -6,8 +6,31 @@ Linux: install the DEB, then run `libreged-server interactive --lang en` as the 
 
 Generate the unit with `libreged-server systemd --data /PATH/Data --user SERVICEUSER` (optionally `--mount-point /mnt/nas`), redirect to a new unit file, inspect it and run `systemd-analyze verify`. Install the reviewed unit as root in `/etc/systemd/system/libreged-ng-test.service`, then `sudo systemctl daemon-reload` and `sudo systemctl start libreged-ng-test.service`. Verify trusted HTTPS from a client before enabling it. Use `systemctl status/stop/restart` and `journalctl -u libreged-ng-test.service`. Stop and disable before removing the unit; preserve the data directory. See SERVER.md for full commands.
 
-Windows: use the console executable `LibreGED-NG.exe --server-config interactive --lang en` from PowerShell, then `--server-config check --data C:\PATH\Data` and `--server-service --data C:\PATH\Data` for foreground operation. A native SCM service is not yet provided. Use UNC paths for NAS access and verify account permissions.
+Windows: use the console executable `LibreGED-NG.exe --server-config interactive --lang en` from PowerShell, then `--server-config check --data C:\PATH\Data` and `--server-service --data C:\PATH\Data` for foreground operation. A native SCM service candidate is provided in alpha3; see the dedicated section below. Use UNC paths for NAS access and verify account permissions.
 
 macOS: use `/Applications/LibreGED\ NG.app/Contents/MacOS/LibreGED-NG --server-config interactive --lang en`. Export a candidate LaunchDaemon with `--server-config launchd --data /PATH/Data --user SERVICEUSER`. Review before installing as root:wheel (0644) in `/Library/LaunchDaemons`. Native launchd operation is not yet validated. No GUI is required for the CLI. Keep the executable in an administrator-managed location.
 
 All platforms: verify client certificate trust, restrict firewall access to your private network, and do not expose the server directly to the Internet. Encrypted scheduled backup unlocking after restart is not yet automated.
+
+## Alpha3: native Windows SCM service (candidate)
+
+Use the complete trusted frozen `dist/LibreGED-NG` bundle in an administrator-managed `Program Files\LibreGED NG Server` directory, with inherited Program Files ACLs. Never register the per-user Desktop or portable executable. A separate Server installer is not yet provided; extract the CI artifact `*-windows-x64-server.zip` into this protected directory or copy the complete locally built bundle. Create a fresh local test profile under a restricted ProgramData directory, with TLS keys outside Documents. Grant only SYSTEM, administrators and the intended service account access. The default service account is `NT AUTHORITY\LocalService`; grant read/execute on the program, read on TLS material and modify on profile and test documents. For authenticated SMB use a dedicated non-administrative service account with UNC access, configured in Windows Services without putting its password on the command line.
+
+In elevated PowerShell:
+
+```powershell
+$exe = Join-Path $env:ProgramFiles 'LibreGED NG Server\LibreGED-NG.exe'
+$data = Join-Path $env:ProgramData 'LibreGED-NG-Server-Test\Data'
+& $exe --server-config interactive --lang en
+# Enter the above data path and the test library settings.
+& $exe --server-config check --data $data
+& $exe --windows-service-admin install --data $data
+& $exe --windows-service-admin start
+& $exe --windows-service-admin status
+```
+
+The fixed service name is `LibreGEDNGServer`; installation is manual-start only and refuses an existing service. Check trusted HTTPS and the profile logs before enabling boot startup with `--windows-service-admin enable`. Commands `restart`, `disable`, `stop` and `remove` manage the service; stop before removal. Data are retained. The SCM Running status does not establish application readiness. `--server-service --data ...` remains the foreground option; `--windows-service` is SCM-only. No firewall rules, certificates or backup secrets are created automatically.
+
+## Alpha3: macOS LaunchDaemon lifecycle
+
+Use the non-portable app in administrator-managed `/Applications`, with a dedicated non-root service account. Export a plist with `--server-config launchd --data /PATH/Data --user SERVICEUSER`, inspect it and run `plutil -lint`. Refuse an existing service or plist; install the reviewed file as root:wheel mode 0644 in `/Library/LaunchDaemons/org.technifree.libreged-ng.server.plist`. Use `sudo launchctl bootstrap system /Library/LaunchDaemons/org.technifree.libreged-ng.server.plist`, `sudo launchctl print system/org.technifree.libreged-ng.server`, and `sudo launchctl bootout system/org.technifree.libreged-ng.server`. Wait for graceful shutdown before reloading or deleting only the test plist. Do not use `kickstart -k` for graceful restart. NAS mounts must be system-level and accessible to the service account; mount guarding remains Linux-only. Native CI lifecycle checks are added for Windows and both macOS architectures; physical validation is still required.

@@ -1,6 +1,6 @@
-# LibreGED NG 0.8.0-alpha2 : Server Linux (candidat technique)
+# LibreGED NG 0.8.0-alpha3 : Server Linux (candidat technique)
 
-Ce jalon ne remplace pas l'installation de production. Il ajoute un mode de démarrage dédié, sans navigateur et sans saisie au démarrage, à l'exécutable commun. Les commandes ci-dessous sont réservées à un serveur de recette. L’assistant de création de profil et l’export launchd sont inclus ; le service Windows natif reste à développer. Aucun port n'est ouvert par le constructeur et aucune unité n'est installée automatiquement.
+Ce jalon ne remplace pas l'installation de production. Il ajoute un mode de démarrage dédié, sans navigateur et sans saisie au démarrage, à l'exécutable commun. Les commandes ci-dessous sont réservées à un serveur de recette. L’assistant de création de profil et l’export launchd sont inclus ; le service Windows natif est ajouté en alpha3 (recette requise). Aucun port n'est ouvert par le constructeur et aucune unité n'est installée automatiquement.
 
 ## Préparer une bibliothèque de recette
 
@@ -55,7 +55,7 @@ Après validation uniquement, `sudo systemctl enable libreged-ng-test.service` a
 
 ## English summary
 
-This technical preview adds a headless HTTPS-only service entry point, offline profile validation and a non-root systemd unit generator. Use an isolated test profile, an existing trusted certificate and a locally stored SQLite database. Only documents may reside on NAS. The optional Linux mount guard rejects startup when the specified mount is absent. The commands above are for a developer/admin test, not a finished graphical installer. Native Windows services, macOS launchd execution, certificate provisioning, unattended encrypted backups and real service lifecycle tests remain outstanding.
+This technical preview adds a headless HTTPS-only service entry point, offline profile validation and a non-root systemd unit generator. Use an isolated test profile, an existing trusted certificate and a locally stored SQLite database. Only documents may reside on NAS. The optional Linux mount guard rejects startup when the specified mount is absent. The commands above are for a developer/admin test, not a finished graphical installer. Native Windows service and macOS launchd lifecycle CI are added in alpha3; certificate provisioning, unattended encrypted backups and physical validation remain outstanding.
 
 ## Assistant alpha2 (sans interface graphique ou graphique)
 
@@ -72,6 +72,58 @@ Pour le DEB, remplacer dans les commandes précédentes `python3 libreged_launch
 
 ## Windows et macOS (candidats)
 
-Sous Windows, utiliser PowerShell et le chemin absolu de `LibreGED-NG.exe` (exécutable console du paquet) suivi de `--server-config interactive --lang fr`, puis `--server-config check --data C:\CHEMIN\Data`. Lancer `--server-service --data C:\CHEMIN\Data` en premier plan sous le compte dédié. Le service SCM Windows n'est pas encore fourni ; ne pas enregistrer directement cet exécutable avec sc.exe. Pour un NAS, utiliser un chemin UNC et vérifier les droits du compte de service ; les lecteurs mappés d'une session ne sont pas garantis.
+Sous Windows, utiliser PowerShell et le chemin absolu de `LibreGED-NG.exe` (exécutable console du paquet) suivi de `--server-config interactive --lang fr`, puis `--server-config check --data C:\CHEMIN\Data`. Lancer `--server-service --data C:\CHEMIN\Data` en premier plan sous le compte dédié. Le service SCM Windows est disponible en alpha3 via la procédure dédiée ci-dessous ; ne pas enregistrer directement le mode premier plan avec sc.exe. Pour un NAS, utiliser un chemin UNC et vérifier les droits du compte de service ; les lecteurs mappés d'une session ne sont pas garantis.
 
 Sur macOS, depuis Terminal, utiliser `/Applications/LibreGED\ NG.app/Contents/MacOS/LibreGED-NG --server-config interactive --lang fr`. La commande `--server-config launchd --data /CHEMIN/Data --user COMPTE` exporte un plist à examiner. Un administrateur devra installer ce plist dans `/Library/LaunchDaemons` avec propriétaire root:wheel et mode 0644, après avoir vérifié que le programme est installé dans un emplacement administré et que le compte non-root a les droits nécessaires. La recette launchd réelle reste à faire. Ne pas utiliser un LaunchAgent pour un démarrage sans session. Ne pas activer un service non testé sur la bibliothèque de production.
+
+## Alpha3 : service Windows natif (candidat, recette CI requise)
+
+Windows Server x64, Windows 10/11 x64 : utiliser PowerShell, sans dépendance au bureau pour le moteur. Le programme de service doit être installé **séparément** du Desktop dans `C:\Program Files\LibreGED NG Server` (utiliser le vrai `$env:ProgramFiles`), avec ACL héritées de Program Files, modifiables uniquement par administrateurs et SYSTEM. Le paquet Desktop par utilisateur et le paquet portable ne doivent jamais servir de programme de service. Cette alpha ne fournit pas encore d'installateur Server distinct : l'administrateur doit extraire le ZIP `*-windows-x64-server.zip` fourni par la CI dans ce dossier (ou copier le **bundle complet** `dist/LibreGED-NG` produit par `python packaging/build.py` depuis un environnement de compilation fiable), sans marqueur portable. Ne pas copier un exécutable seul. Vérifier les ACL et l'absence de jonctions non maîtrisées. Ne pas exécuter ces instructions sur une bibliothèque existante.
+
+Créer un répertoire de recette local, par exemple `C:\ProgramData\LibreGED-NG-Server-Test`, avec ACL restrictives (administrateurs, SYSTEM, compte du service seulement). Créer `Documents` dedans et placer le certificat et la clé hors de Documents. La base SQLite reste locale. Le service utilise `NT AUTHORITY\LocalService` par défaut, pas LocalSystem. Accorder à ce compte lecture/exécution sur le programme, lecture sur la clé TLS, modification sur les données et les documents de recette ; ne pas accorder d'accès aux autres utilisateurs. Vérifier les ACL effectivement héritées de tous les enfants et la confidentialité de la clé. Pour un NAS SMB authentifié, LocalService n'est généralement pas adapté : utiliser un compte de service non administrateur autorisé sur le partage UNC et sur le stockage local, via les propriétés du service Windows (onglet Connexion). Ne pas mettre le mot de passe de ce compte dans une commande. Les lecteurs mappés de la session utilisateur ne sont pas un stockage de service fiable.
+
+Depuis PowerShell administrateur, après préparation des dossiers et du certificat :
+
+```powershell
+$exe = Join-Path $env:ProgramFiles 'LibreGED NG Server\LibreGED-NG.exe'
+$data = Join-Path $env:ProgramData 'LibreGED-NG-Server-Test\Data'
+& $exe --server-config interactive --lang fr
+# Renseigner le chemin $data ci-dessus dans l'assistant, puis vérifier :
+& $exe --server-config check --data $data
+& $exe --windows-service-admin install --data $data
+& $exe --windows-service-admin start
+& $exe --windows-service-admin status
+```
+
+L'installation crée uniquement `LibreGEDNGServer`, refuse d'écraser un service existant et choisit un démarrage manuel. Vérifier les journaux du profil et les événements Application Windows, le compte de service, puis l'accès HTTPS depuis un client avec certificat de confiance. L'état SCM Running ne suffit pas à démontrer que l'indexation et HTTPS sont prêts. Après recette :
+
+```powershell
+& $exe --windows-service-admin restart
+& $exe --windows-service-admin enable
+# Pour retirer le service, sans effacer la bibliothèque :
+& $exe --windows-service-admin disable
+& $exe --windows-service-admin stop
+& $exe --windows-service-admin remove
+```
+
+Le mode `--windows-service` est réservé au SCM ; pour un lancement interactif utiliser `--server-service --data ...`. L'option `gui` reste facultative, la configuration en console et `prepare --password-stdin` restent disponibles. Le service n'ouvre pas le pare-feu, n'émet pas de certificat, et ne désactive pas TLS. Les sauvegardes chiffrées nécessitent toujours un déverrouillage après redémarrage.
+
+## Alpha3 : recette macOS LaunchDaemon
+
+Le mode `launchd` de l'alpha2 reste disponible sur Intel et Apple Silicon. Utiliser une application non portable installée dans `/Applications`, protégée contre les modifications non administratives, et un compte dédié non-root. Générer le plist depuis le binaire, avec le profil de recette configuré et vérifié :
+
+```sh
+EXE='/Applications/LibreGED NG.app/Contents/MacOS/LibreGED-NG'
+"$EXE" --server-config launchd --data /CHEMIN/RECETTE/Data --user COMPTE > "$HOME/libreged-ng-test.plist"
+plutil -lint "$HOME/libreged-ng-test.plist"
+```
+
+Inspecter `ProgramArguments`, `UserName` et `Label`. Si le service ou le fichier existe déjà, arrêter la procédure. Après vérification :
+
+```sh
+sudo install -o root -g wheel -m 0644 "$HOME/libreged-ng-test.plist" /Library/LaunchDaemons/org.technifree.libreged-ng.server.plist
+sudo launchctl bootstrap system /Library/LaunchDaemons/org.technifree.libreged-ng.server.plist
+sudo launchctl print system/org.technifree.libreged-ng.server
+```
+
+Vérifier HTTPS et les journaux du profil. Le LaunchDaemon est configuré pour démarrer au chargement ; retirer le service après la recette avec `sudo launchctl bootout system/org.technifree.libreged-ng.server`, attendre l'arrêt propre, puis supprimer uniquement le plist de recette (pas les données). Pour redémarrer, décharger puis recharger après libération du profil. Ne pas employer `kickstart -k` pour un arrêt propre. Une recette CI native est désormais prévue sur les deux architectures ; elle ne remplace pas un essai sur une machine réelle. Les montages NAS doivent être disponibles au niveau système et accessibles au compte du service ; la garde de montage automatique reste spécifique à Linux.

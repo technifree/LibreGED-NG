@@ -42,7 +42,7 @@ def self_check():
             assert image.size == (192, 192)
     win32_modules = False
     if sys.platform == 'win32':
-        import win32gui, win32event, win32security, win32process, psutil  # noqa: F401
+        import win32gui, win32event, win32security, win32process, psutil, servicemanager, win32serviceutil  # noqa: F401
         import pystray._win32  # noqa: F401
         from PIL import Image
         with Image.open(BASE / 'web/assets/pwa-192.png') as image:
@@ -60,6 +60,12 @@ def main(argv=None):
         from server import WEB
         from server_service import cli
         return cli(args[1:], WEB)
+    if args and args[0] == '--windows-service':
+        from windows_server_service import dispatch
+        return dispatch(args[1:])
+    if args and args[0] == '--windows-service-admin':
+        from windows_server_service import admin
+        return admin(args[1:])
     guard = None
     if sys.platform == 'win32':
         # The windowed executable shares the frozen runtime but the engine
