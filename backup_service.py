@@ -252,7 +252,7 @@ class BackupService:
                 while True:
                     with self.app.store.lock:
                         if not self.app.store.job["running"]:
-                            backup(self.app.store.root,self.app.data,out,_live=True,progress=self.progress,password=password)
+                            backup(self.app.store.root,self.app.data,out,_live=True,progress=self.progress,password=password,storage_check=self.app.store.check_storage)
                             break
                     if self.stop_event.wait(.2):raise RuntimeError("Arrêt du serveur avant la sauvegarde")
             # Verify the actual published archive before updating history or rotating.

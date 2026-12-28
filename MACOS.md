@@ -1,4 +1,4 @@
-# LibreGED NG 0.8.0-alpha3 — macOS (candidat)
+# LibreGED NG 0.8.0-alpha4 — macOS (candidat)
 
 Deux constructions natives séparées : Intel x86_64 et Apple Silicon arm64. Le workflow `LibreGED NG - macOS` exécute les tests ciblés, compile le bundle `.app` avec Python et Tcl/Tk intégrés, vérifie les ressources et le démarrage du moteur, vérifie la signature ad hoc et fabrique un DMG ainsi qu'un ZIP portable. Aucune GitHub Release automatique. Les runners macOS privés consomment des minutes de compilation ; le workflow est manuel ou lancé sur la branche de développement indiquée.
 

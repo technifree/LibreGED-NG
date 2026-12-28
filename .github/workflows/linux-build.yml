@@ -34,6 +34,7 @@ jobs:
       - name: Targeted source tests
         run: |
           python -m unittest discover -s tests -p test_server_service.py -v
+          python -m unittest discover -s tests -p test_storage_guard.py -v
           python -m unittest discover -s tests -p test_server_setup_cli.py -v
           python -m unittest discover -s tests -p test_portable_mode.py -v
           python -m unittest discover -s tests -p test_runtime_profile.py -v

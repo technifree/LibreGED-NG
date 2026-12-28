@@ -1,4 +1,4 @@
-# LibreGED NG 0.8.0-alpha3 : Server Linux (candidat technique)
+# LibreGED NG 0.8.0-alpha4 : Server Linux (candidat technique)
 
 Ce jalon ne remplace pas l'installation de production. Il ajoute un mode de démarrage dédié, sans navigateur et sans saisie au démarrage, à l'exécutable commun. Les commandes ci-dessous sont réservées à un serveur de recette. L’assistant de création de profil et l’export launchd sont inclus ; le service Windows natif est ajouté en alpha3 (recette requise). Aucun port n'est ouvert par le constructeur et aucune unité n'est installée automatiquement.
 
@@ -31,7 +31,7 @@ Le mode service refuse les profils non configurés ou locaux et toute option sus
 
 ## Générer l'unité systemd de recette
 
-Exécuter en tant que compte non-root prévu pour la recette ; conserver le code et son interpréteur au même emplacement. Si les documents sont sur un NAS, déclarer le vrai point de montage via `--mount-point /mnt/nas-ged` ; le moteur refusera de démarrer si le montage n'est pas présent ou si la bibliothèque est hors de ce point de montage. Préparer le montage persistant au niveau du système, avant le démarrage du service. Ce contrôle ne surveille pas la disponibilité du NAS pendant l'exécution.
+Exécuter en tant que compte non-root prévu pour la recette ; conserver le code et son interpréteur au même emplacement. Si les documents sont sur un NAS, déclarer le vrai point de montage via `--mount-point /mnt/nas-ged` ; le moteur refusera de démarrer si le montage n'est pas présent ou si la bibliothèque est hors de ce point de montage. Préparer le montage persistant au niveau du système, avant le démarrage du service. Depuis alpha4, le contrôle intervient avant les requêtes API, pendant l’indexation et avant publication des sauvegardes. Une perte ou modification détectée verrouille ces opérations jusqu’au redémarrage du service après vérification du montage.
 
 ```sh
 python3 libreged_launcher.py --server-config systemd \
@@ -127,3 +127,10 @@ sudo launchctl print system/org.technifree.libreged-ng.server
 ```
 
 Vérifier HTTPS et les journaux du profil. Le LaunchDaemon est configuré pour démarrer au chargement ; retirer le service après la recette avec `sudo launchctl bootout system/org.technifree.libreged-ng.server`, attendre l'arrêt propre, puis supprimer uniquement le plist de recette (pas les données). Pour redémarrer, décharger puis recharger après libération du profil. Ne pas employer `kickstart -k` pour un arrêt propre. Une recette CI native est désormais prévue sur les deux architectures ; elle ne remplace pas un essai sur une machine réelle. Les montages NAS doivent être disponibles au niveau système et accessibles au compte du service ; la garde de montage automatique reste spécifique à Linux.
+
+
+## Protection du NAS pendant l’exécution (alpha4)
+
+Sous Linux, déclarer `--mount-point` lors de la génération du service (ou `--server-mount` au démarrage direct). Si LibreGED détecte un montage absent ou une identité de montage/bibliothèque différente, les requêtes API documentaires sont refusées (HTTP 503), les indexations ne purgent pas les anciennes entrées et les sauvegardes en cours sont refusées avant publication lorsqu’une anomalie est détectée. Vérifier le montage réel puis redémarrer le service. Ne pas redémarrer sur un autre partage par erreur. La bascule automatique vers une bibliothèque restaurée est désactivée pour ces profils : restaurer dans un dossier distinct et procéder à une migration contrôlée hors ligne. Les parcours incomplets conservent les entrées absentes de l’index sur tous les systèmes.
+
+Cette protection à la demande ne constitue pas un moniteur indépendant : un montage CIFS/NFS bloqué peut bloquer les appels système, et une coupure entre deux contrôles peut ne pas être détectée. La protection de montage pendant l’exécution est Linux uniquement ; le contrôle UNC/macOS et la validation sur un véritable NAS restent ouverts. Le déverrouillage autonome des sauvegardes chiffrées et l’émission automatique de certificats ne sont pas inclus dans cette révision.

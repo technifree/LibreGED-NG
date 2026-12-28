@@ -15,6 +15,8 @@ from extraction import extract_text
 
 class BadPath(ValueError):pass
 
+class StorageUnavailable(RuntimeError):pass
+
 def parent_of(path):
     return path.rsplit('/',1)[0] if '/' in path else ''
 
@@ -26,6 +28,7 @@ class Store:
         self.lock=threading.RLock();self.log=log
         self.job={'running':False,'count':0,'done':0,'errors':0,'phase':'idle','message':'Index en attente'}
         self._pending=False
+        self.storage_guard=None
         self._init()
     def rel(self,path):
         if not isinstance(path,str) or len(path)>4096 or '\\' in path or '\x00' in path:raise BadPath('Chemin incorrect')
@@ -33,7 +36,11 @@ class Store:
         p=PurePosixPath(path or '.')
         if p.is_absolute() or any(part in ('..','') for part in p.parts) or (p.parts and ':' in p.parts[0]):raise BadPath('Chemin non autorisé')
         return '' if str(p)=='.' else str(p)
+    def check_storage(self):
+        if self.storage_guard is not None:self.storage_guard()
+
     def safe(self,path,allow_missing=False):
+        self.check_storage()
         rel=self.rel(path)
         curr=self.root
         for piece in PurePosixPath(rel).parts if rel else ():
@@ -290,6 +297,7 @@ class Store:
             self.log.warning('Extraction impossible après modification native %s : %s',rel,exc)
             text=''
         with self.lock,self._connect() as c:
+            self.check_storage()
             c.execute(
                 'INSERT OR REPLACE INTO files(path,name,ext,size,mtime_ns,content) VALUES(?,?,?,?,?,?)',
                 (rel,path.name,path.suffix.lower(),stat.st_size,stat.st_mtime_ns,text)
@@ -301,6 +309,7 @@ class Store:
         return {'path':rel,'size':stat.st_size,'modified':int(stat.st_mtime)}
 
     def index(self):
+        self.check_storage()
         with self.lock:
             if self.job['running']:
                 self._pending=True
@@ -313,7 +322,9 @@ class Store:
         def warn(exc):
             with self.lock:self.job['errors']+=1
             self.log.warning('Dossier non accessible pendant indexation : %s',exc)
+        self.check_storage()
         for base,dirs,files in os.walk(self.root,followlinks=False,onerror=warn):
+            self.check_storage()
             dirs[:]=[d for d in dirs if not (Path(base)/d).is_symlink()]
             for name in files:
                 path=Path(base)/name
@@ -333,12 +344,14 @@ class Store:
             for path in self._walk_files():
                 try:
                     rel=path.relative_to(self.root).as_posix()
+                    self.check_storage()
                     stat=path.stat();on_disk.add(rel)
                     if existing.get(rel)==(stat.st_mtime_ns,stat.st_size):continue
                     try:text=extract_text(path,index=True)[:1_500_000]
                     except Exception as ex:
                         self.log.warning('Extraction impossible %s : %s',rel,ex);text=''
                     with self.lock,self._connect() as c:
+                        self.check_storage()
                         c.execute('INSERT OR REPLACE INTO files(path,name,ext,size,mtime_ns,content) VALUES(?,?,?,?,?,?)',(rel,path.name,path.suffix.lower(),stat.st_size,stat.st_mtime_ns,text))
                         if self.fts:
                             c.execute('DELETE FROM files_fts WHERE path=?',(rel,))
@@ -352,6 +365,9 @@ class Store:
                 self.job['phase']='cleanup'
                 self.job['message']='Mise à jour de la base…'
             with self.lock,self._connect() as c:
+                self.check_storage()
+                if self.job['errors']:
+                    raise StorageUnavailable('Inventaire incomplet : anciennes entrées conservées / Incomplete scan: previous entries preserved')
                 absent=set(existing)-on_disk
                 for rel in absent:
                     c.execute('DELETE FROM files WHERE path=?',(rel,))
@@ -369,7 +385,9 @@ class Store:
                 self.job['running']=False
                 pending=self._pending
                 self._pending=False
-            if pending:self.index()
+            if pending:
+                try:self.index()
+                except StorageUnavailable:self.log.warning('Indexation suspendue / Indexing suspended')
     def search(self,query,tag='',limit=200,allow_path=None):
         q=str(query).strip()[:200];tag=str(tag).strip()[:150]
         if not q and not tag:return []

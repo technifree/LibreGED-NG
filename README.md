@@ -1,8 +1,8 @@
-# LibreGED NG 0.8.0-alpha3 — candidat Server multiplateforme
+# LibreGED NG 0.8.0-alpha4 — candidat Server multiplateforme
 
 Candidat de distribution multiplateforme, basé sur le socle documentaire 0.6.0 validé. Ce dépôt fournit les sources et les constructeurs, pas les binaires. Les formats documentaires et d’archives restent communs ; le mode portable introduit des chemins relatifs dans les profils marqués (ne pas rétrograder ces profils).
 
-## Nouveau : 0.8.0-alpha3 — serveur sans session graphique
+## Nouveau : 0.8.0-alpha4 — serveur sans session graphique
 
 Configuration HTTPS non interactive au démarrage, vérification hors ligne et génération d’une unité systemd non-root. Voir [SERVER.md](SERVER.md). Service Windows SCM et recette CI launchd ajoutés en alpha3 ; validation réelle, installateurs finaux et déverrouillage autonome des sauvegardes chiffrées restent nécessaires.
 

@@ -81,10 +81,11 @@ def publish(tmp,out):
     except OSError: pass
 
 
-def backup(root,data,out,*,_live=False,progress=None,password=None):
+def backup(root,data,out,*,_live=False,progress=None,password=None,storage_check=None):
+    if storage_check: storage_check()
     if password is None:
         if Path(out).suffix.lower()=='.lgbak': raise ValueError('Extension réservée aux sauvegardes chiffrées / Extension reserved for encrypted backups')
-        return _backup_zip(root,data,out,_live=_live,progress=progress)
+        return _backup_zip(root,data,out,_live=_live,progress=progress,storage_check=storage_check)
     password_bytes(password,new=True)
     if not available(): raise RuntimeError('Chiffrement indisponible : installez Python cryptography / Encryption unavailable: install Python cryptography')
     root,data,out=(Path(p).expanduser().resolve() for p in (root,data,out))
@@ -97,7 +98,7 @@ def backup(root,data,out,*,_live=False,progress=None,password=None):
     with tempfile.TemporaryDirectory(prefix='libreged-plain-') as work:
         if Path(work).resolve().is_relative_to(out.parent): raise ValueError('Le volume temporaire doit être distinct du dossier de sauvegarde / Temporary directory must be outside the backup destination')
         plain=Path(work)/'archive.zip'
-        _backup_zip(root,data,plain,_live=_live,progress=(lambda stage,done,total: progress("copy_check" if stage=="verify" else stage,done,total)) if progress else None)
+        _backup_zip(root,data,plain,_live=_live,progress=(lambda stage,done,total: progress("copy_check" if stage=="verify" else stage,done,total)) if progress else None,storage_check=storage_check)
         with tempfile.TemporaryDirectory(prefix='.libreged-encrypted-',dir=out.parent) as stage:
             encrypted=Path(stage)/'archive.lgbak'
             if progress: progress('encrypt',0,1)
@@ -105,11 +106,12 @@ def backup(root,data,out,*,_live=False,progress=None,password=None):
             plain.unlink()
             if progress: progress('verify',0,1)
             verify(encrypted,password=password)
+            if storage_check: storage_check()
             publish(encrypted,out)
     return out
 
 
-def _backup_zip(root,data,out,*,_live=False,progress=None):
+def _backup_zip(root,data,out,*,_live=False,progress=None,storage_check=None):
     root,data,out=(Path(p).expanduser().resolve() for p in (root,data,out))
     disjoint(root,data)
     if out.is_relative_to(root) or out.is_relative_to(data): raise ValueError('Sauvegarde hors documents et données obligatoire')
@@ -140,6 +142,7 @@ def _backup_zip(root,data,out,*,_live=False,progress=None):
             with zipfile.ZipFile(tmp,'w',zipfile.ZIP_DEFLATED,allowZip64=True,strict_timestamps=False) as z:
                 hashes={};times={};seen=set()
                 for index,(p,name) in enumerate(entries):
+                    if storage_check: storage_check()
                     if progress: progress("copy",index,len(entries))
                     safe_name(name)
                     key=collision_key(name)
@@ -168,6 +171,7 @@ def _backup_zip(root,data,out,*,_live=False,progress=None):
                 z.writestr('manifest.json',json.dumps({'format':1,'entries':hashes,'mtime_ns':times,'created_at':datetime.now().astimezone().isoformat()},ensure_ascii=False))
             if progress: progress("verify",len(entries),len(entries))
             verify(tmp)
+            if storage_check: storage_check()
             publish(tmp,out)
         finally: Path(tmp).unlink(missing_ok=True)
     return out

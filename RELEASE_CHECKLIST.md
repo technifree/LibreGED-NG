@@ -36,3 +36,9 @@ Voir `SERVER.md` : configuration HTTPS hors interface et unité systemd. La rece
 - [ ] Préparer notes de version, sommes SHA-256, nomenclature des artefacts, revue du dépôt (aucun secret ou document personnel), publication et test des téléchargements.
 
 Une préversion publique est envisageable après décision explicite et vérification des licences et des limites, en annonçant exactement les OS et éditions validés. Ne pas appeler cette préversion 1.0 stable. Conserver la production existante intacte.
+
+## 0.8.0-alpha4
+
+- [ ] Linux NAS disconnection/reconnection on a disposable mount; HTTP 503, index preserved, backup blocked, restart after verification.
+- [ ] Confirm full CI on all four environments.
+- [ ] Native Windows/macOS NAS validation, unattended encrypted backups and HTTPS provisioning remain open.

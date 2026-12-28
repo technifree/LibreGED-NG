@@ -31,7 +31,7 @@ import threading
 import time
 from urllib.parse import urlparse,parse_qs,quote
 from extraction import TEXT_EXT,OFFICE_EXT,IMAGE_EXT,extract_text
-from storage import Store,BadPath
+from storage import Store,BadPath,StorageUnavailable
 from access_control import AccessControl
 from runtime_profile import ProfileLock, installed_data, installed_root, save_profile, load_profile, write_profile
 from setup_profile import AdminCredential, tls_context, valid_hostname
@@ -48,7 +48,7 @@ MAX_UPLOAD=250*1024*1024
 MAX_BODY=8*1024*1024
 MAX_BACKUP_IMPORT=4*1024*1024*1024
 MAX_DOWNLOAD_RANGE=16*1024*1024
-APP_VERSION='0.8.0-alpha3'
+APP_VERSION='0.8.0-alpha4'
 MAX_NATIVE_SIZE=MAX_UPLOAD
 NATIVE_TICKET_TTL=90
 NATIVE_WRITE_TTL=4*60*60
@@ -687,6 +687,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if not self._host_allowed():raise AppError(403,'Nom d’hôte non autorisé')
             if method=='POST' and not self._origin_ok():raise AppError(403,'Origine non autorisée')
+            path=urlparse(self.path).path
+            if path.startswith('/api/') and path not in ('/api/native/health','/api/logout'):
+                self.app.store.check_storage()
             if method=='GET':self.handle_get()
             elif urlparse(self.path).path=='/api/logout':self.handle_post()
             else:
@@ -695,6 +698,7 @@ class Handler(BaseHTTPRequestHandler):
                         raise AppError(503,'Sauvegarde en cours. Réessayez après sa fin.')
                     self.handle_post()
         except AppError as exc:self.fail(exc.code,exc.message)
+        except StorageUnavailable as exc:self.fail(503,str(exc))
         except (BadPath,ValueError,IsADirectoryError,NotADirectoryError) as exc:self.fail(400,str(exc))
         except FileNotFoundError:self.fail(404,'Fichier ou dossier introuvable')
         except FileExistsError:self.fail(409,'Un élément porte déjà ce nom')
@@ -1327,6 +1331,10 @@ def run_server(args,root,data,password,settings=None,setup_status=None,anchor=No
     context=tls_context(args.https_cert,args.https_key) if args.https_cert else None
     for p in (args.https_cert,args.https_key):
         if p and Path(p).resolve().is_relative_to(Path(root).resolve()):raise ValueError('Certificat ou clé privée dans la bibliothèque')
+    guard=None
+    if getattr(args,'server_mount',None):
+        from server_service import MountGuard
+        guard=MountGuard(root,args.server_mount)
     host='0.0.0.0' if args.network else '127.0.0.1'
     try:server=Server((host,args.port),None)
     except OSError:
@@ -1336,6 +1344,8 @@ def run_server(args,root,data,password,settings=None,setup_status=None,anchor=No
     try:
         # Le port a été réservé : une erreur de liaison ne crée pas de base orpheline.
         app=Application(root,data,password,isolated_log=True)
+        app.store.storage_guard=guard
+        app.store.check_storage()
         server.app=app
         app.native_local_launch=bool(args.installed and not args.network and not args.no_browser and (frozen() or (BASE/'companion'/'companion.py').is_file()) and importlib.util.find_spec('tkinter') is not None and importlib.util.find_spec('_tkinter') is not None)
         if settings and settings['mode']=='network':
@@ -1346,7 +1356,7 @@ def run_server(args,root,data,password,settings=None,setup_status=None,anchor=No
             server.socket=context.wrap_socket(server.socket,server_side=True)
             app.secure=True
         if args.installed:save_profile(data,app.store.root,settings)
-        if args.installed and not args.root and (not args.network or app.managed_admin) and anchor is not None and locks is not None:
+        if guard is None and args.installed and not args.root and (not args.network or app.managed_admin) and anchor is not None and locks is not None:
             def factory(newroot,newdata,old,settings):
                 candidate=Application(newroot,newdata,AdminCredential(settings['admin']) if old.network else None,isolated_log=True)
                 candidate.network=old.network;candidate.secure=old.secure;candidate.allowed_host=old.allowed_host

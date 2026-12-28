@@ -70,6 +70,36 @@ def require_mount(root, mount):
     return point
 
 
+
+class MountGuard:
+    """Latch on a missing or replaced mount until an administrator restarts."""
+    def __init__(self, root, mount):
+        import threading
+        self.root = Path(root).resolve()
+        self.mount = require_mount(self.root, mount)
+        self.identity = self._identity()
+        self.failed = False
+        self.lock = threading.Lock()
+
+    def _identity(self):
+        require_mount(self.root, self.mount)
+        point = self.mount.stat()
+        root = self.root.stat()
+        if not self.root.is_dir():
+            raise ValueError('Document root unavailable')
+        return (point.st_dev, point.st_ino, root.st_dev, root.st_ino)
+
+    def __call__(self):
+        from storage import StorageUnavailable
+        with self.lock:
+            if not self.failed:
+                try:
+                    self.failed = self._identity() != self.identity
+                except (OSError, ValueError):
+                    self.failed = True
+            if self.failed:
+                raise StorageUnavailable('Stockage NAS indisponible ou remplacé : vérifier le montage puis redémarrer le service / NAS unavailable or replaced: check mount and restart service')
+
 def linux_unit(data, user, executable, source=None, mount=None):
     if not re.fullmatch(r'[a-zA-Z_][a-zA-Z0-9_-]*', user) or user == 'root':
         raise ValueError('Compte de service non root requis / Non-root service account required')
