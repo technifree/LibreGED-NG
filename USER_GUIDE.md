@@ -1,23 +1,68 @@
-# User guide: LibreGED NG 1.0.0
+# LibreGED NG 1.0.1 — User guide
 
-## Install and start
+[Français](GUIDE_UTILISATEUR.md) · [Home](README_EN.md) · [Installation](INSTALLATION_EN.md) · [Administration](ADMINISTRATION_EN.md)
 
-Linux: install the DEB through your package manager or make the AppImage executable and open it. Windows: run the Desktop setup EXE. macOS: open the DMG and copy the app to Applications; this RC is not notarized, do not disable system protections. Portable: extract the complete archive to a writable folder and keep the marker and data alongside the program.
+## 1. Explore the interface
 
-At first launch, choose standalone mode and a test document folder. The interface opens in a browser or app window depending on the platform. For network access, open the administrator's HTTPS address and sign in. Never bypass a certificate warning.
+LibreGED NG organizes real documents in a library. In standalone mode you choose the folder; on a network your administrator provides an HTTPS address and an account.
 
-## Documents
+| Area | Purpose |
+|---|---|
+| Library | Browse folders and select documents |
+| Search and tags | Find files using multiple terms or labels |
+| Preview | View a document without opening an external application |
+| Document details and metadata | View and update information where permitted |
+| Main menu and avatar | General features, preferences and profile |
 
-Import files through the library menu or drag and drop. Select a folder or file to view its preview, details and metadata. Search with multiple terms or filter by tags. Rename, move and delete actions depend on permissions. Recover retained deleted items from Trash. Refresh resets the view; reindexing updates the inventory.
+Available actions depend on permissions and the selected item. Context menus group library and document actions.
 
-## Editing
+## 2. Organize and import
 
-The optional Companion can open a temporary copy or, when authorized, edit and return a document to the library. Save in the external editor, confirm reintegration in Companion and check the new version. Opening a copy does not change the original.
+Select the destination folder. Use the Library menu to import files or folders, or drag and drop files into the interface. Check that they appear and can be previewed. Use New folder, rename, move and folder colors where allowed. Start with a small test library before importing large collections.
 
-## Backup and recovery
+Documents and the metadata database are separate. Do not edit SQLite directly. Avoid concurrent external changes to NAS documents.
 
-Administrators can open Backups from the main menu. Choose a destination separate from the documents, enable encryption as needed and keep the backup password separately. Unlock encrypted scheduling manually after restart. Test restoration to a new folder before migration. See [backup guide](GUIDE_SAUVEGARDE_EN.md). Keep the original library until verification is complete.
+## 3. Find and view
 
-## Stop and troubleshoot
+Enter a few search words, or select a tag to filter results. Tags are labels such as Invoice, Home or 2026; a file can have several. Select a document and inspect its preview and details. Available previews depend on format support; LibreOffice is optional for Office previews. If a preview is unavailable, download or open the file in a local application.
 
-Closing the window does not always stop the engine. Use Quit in the Desktop controller. Server administrators should follow the [server guide](SERVER_EN.md). If NAS storage disappears, stop operations, verify the mount and restart the service; do not reindex an empty replacement folder. Report the version, OS, edition and reproduction steps without sharing documents or secrets.
+**Refresh** resets the view (search, filters, selection). **Reindex**, an administration operation, updates the inventory without intentionally resetting the view. Never reindex an unavailable document store.
+
+## 4. Open or edit with Companion
+
+The optional Companion opens a document in software installed on your computer without giving the browser direct access to server storage.
+
+| Action | Effect |
+|---|---|
+| Open a local copy | Changes to that copy do not alter the original |
+| Edit the document in the library | A working copy can be uploaded after explicit confirmation; the previous version is retained |
+
+To edit, select the document, choose the local application action and then the edit-in-library option. Save in your usual application, return to Companion and save changes into the library. Check confirmation and version history. Concurrent replacement is refused if someone else changed the document. Do not close Companion until you have saved or retained the working copy. Replacement and version restoration are administrator-only in the reference guide.
+
+Standalone mode includes Companion. On a network, download it through the native-open action on the **client computer**. Extract and follow its bundled instructions (Python 3 and Tkinter required for the scripts). On Linux, run `chmod +x install-linux.sh` then `./install-linux.sh` in the extracted folder. Windows/macOS scripts lack full validation. No native mobile Companion is available.
+
+Allow `libreged://` only for your known library. Links expire after 90 seconds and can be used once; request a new link if needed. For private certificates, obtain the public certificate and fingerprint from the administrator through a trusted channel. Never disable TLS verification. See the [detailed Companion reference (French)](GUIDE_COMPANION.md).
+
+## 5. Delete and recover
+
+Use the action menu to move items to Trash where permissions allow. Restore retained items from Trash. Neither Trash nor version history replaces independent backups.
+
+## 6. Profile and preferences
+
+Click your avatar to open My profile, change your presentation and, for applicable accounts, change your password. Sign-in may be required again. Preferences adjust presentation; available settings depend on mode and account. On a network, ask the administrator if you cannot access a folder.
+
+## 7. Back up and quit
+
+Administrators can open Backup and recovery from the main menu. Choose a destination separate from documents and appropriate protection; regularly test independent restoration. See [Administration](ADMINISTRATION_EN.md). Close open documents, finish Companion uploads and choose Quit in the Desktop controller: closing a browser tab does not necessarily stop the engine.
+
+## 8. Troubleshooting
+
+| Symptom | Action |
+|---|---|
+| Library unavailable | Stop and check the disk or mount; do not substitute an empty folder |
+| Document inaccessible | Check folder permissions with the administrator |
+| Companion does not start | Check client installation and protocol association; request a new link |
+| Untrusted certificate | Contact the administrator; never bypass the warning |
+| Missing preview | Try downloading or opening locally |
+
+Report reproducible problems via [GitHub Issues](https://github.com/technifree/LibreGED-NG/issues). Include version, OS, edition and steps. Never publish private documents, keys or passwords.
