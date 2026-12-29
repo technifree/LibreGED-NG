@@ -1,6 +1,9 @@
 # -*- mode: python ; coding: utf-8 -*-
 # Windows x64 only: two bootloaders, one shared runtime and resources.
 from pathlib import Path
+import sys
+sys.path.insert(0, SPECPATH)
+from windows_runtime_policy import filter_binaries
 ROOT = Path(SPECPATH).parent
 icon = str(ROOT/'packaging/libreged.ico')
 a = Analysis([str(ROOT/'libreged_launcher.py')], pathex=[str(ROOT)],
@@ -11,6 +14,7 @@ a = Analysis([str(ROOT/'libreged_launcher.py')], pathex=[str(ROOT)],
     hiddenimports=['tkinter','_tkinter','pystray._win32','PIL.PngImagePlugin',
         'win32gui','win32con','win32process','win32security','win32api','win32event','pywintypes','psutil','servicemanager','win32service','win32serviceutil'],
     excludes=['Xlib','dbus_next','gi'], noarchive=False)
+a.binaries = filter_binaries(a.binaries)
 pyz = PYZ(a.pure)
 engine = EXE(pyz, a.scripts, [], exclude_binaries=True, name='LibreGED-NG',
     console=True, icon=icon, upx=False)

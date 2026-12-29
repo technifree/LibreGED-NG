@@ -43,3 +43,25 @@ corresponding source and applicable licenses, verify rebuilding with a modified
 Pystray, and review all other native libraries, installer and AppImage runtime.
 The evidence scripts do not approve redistribution. The source archive must be
 made available alongside binaries where required, not only in expiring CI artifacts.
+
+## Windows 1.0.1 — runtime prerequisite / Prérequis
+
+Windows 10/11 x64 and compatible Windows Server require the Microsoft Visual C++
+v14 Redistributable (x64), installed centrally. Install the supported version
+from https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/
+if missing. The UCRT is a Windows component. No app-local UCRT or VC runtime
+DLLs are intentionally distributed. Installation of this system prerequisite
+may require administrator rights; subsequent use is offline.
+
+Windows 10/11 x64 et Windows Server compatibles : installer si nécessaire le
+redistribuable Microsoft Visual C++ v14 x64 depuis la page officielle ci-dessus.
+Cette opération peut nécessiter un administrateur. LibreGED NG fonctionne ensuite
+hors connexion. Python n'est pas nécessaire sur le poste utilisateur.
+
+For the Windows official build, use `packaging/requirements-windows-release.txt`
+and Python 3.13.17 x64. The original Pystray source archive is in
+`packaging/third_party/pystray/`. For a private modified-library rebuild, adjust
+the verification in `packaging/windows_source_notice.py` to use your own
+corresponding source archive (or omit the official source collection call in
+`packaging/build.py`). Do not claim that a modified library matches the official
+archive. The MIT build code may be modified freely.

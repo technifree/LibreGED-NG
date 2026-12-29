@@ -58,12 +58,18 @@ def main():
     (ROOT / "build").mkdir(exist_ok=True)
     from collect_legal import collect
     collect(ROOT / "build/legal")
+    if sys.platform == 'win32':
+        from windows_source_notice import collect as collect_windows_source
+        collect_windows_source(ROOT / 'build/legal')
     import shutil
     docs = ROOT / "build/release-docs"
     docs.mkdir(exist_ok=True)
-    for name in ("README.md", "README_EN.md", "GUIDE_UTILISATEUR.md", "USER_GUIDE.md", "SERVER.md", "SERVER_EN.md", "PORTABLE.md", "WINDOWS.md", "MACOS.md", "GUIDE_COMPANION.md", "GUIDE_SAUVEGARDE.md", "GUIDE_SAUVEGARDE_EN.md", "SECURITY.md"):
+    for name in ("README.md", "README_EN.md", "GUIDE_UTILISATEUR.md", "USER_GUIDE.md", "SERVER.md", "SERVER_EN.md", "PORTABLE.md", "WINDOWS.md", "MACOS.md", "GUIDE_COMPANION.md", "GUIDE_SAUVEGARDE.md", "GUIDE_SAUVEGARDE_EN.md", "SECURITY.md", "BUILD_FROM_SOURCE.md"):
         shutil.copyfile(ROOT / name, docs / name)
     subprocess.run(cmd, cwd=ROOT, check=True)
+    if sys.platform == 'win32':
+        from windows_runtime_policy import verify
+        verify(ROOT / 'dist/LibreGED-NG')
     binary = ROOT / 'dist' / 'LibreGED-NG' / ('LibreGED-NG.exe' if sys.platform == 'win32' else 'LibreGED-NG')
     if sys.platform == 'darwin':
         binary = ROOT/'dist/LibreGED NG.app/Contents/MacOS/LibreGED-NG'

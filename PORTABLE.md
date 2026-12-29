@@ -16,3 +16,17 @@ Les paquets restent propres à l'OS et à l'architecture. La migration de la bib
 
 ## Portable edition (English)
 Extract the entire archive to a writable folder. Keep `LibreGED.portable`, the application/runtime and `Data`, `Documents`, `Sauvegardes` together. Launch `LibreGED.exe` on Windows, the AppImage on Linux, or `LibreGED NG Portable.app` on macOS. Choose standalone/local mode and the proposed Documents folder. Quit before moving or ejecting the drive. Paths within the portable folder are relative; external paths remain absolute. Browser preferences, system traces, filesystem support and moving across OSes have separate limitations. macOS test build is not notarized, uses the system browser/controller, and may be blocked by Gatekeeper. Never disable OS protections. Keep independent backups. Do not mix with older application versions or copy an active profile.
+
+## Windows 1.0.1 — runtime prerequisite / Prérequis
+
+Windows 10/11 x64 and compatible Windows Server require the Microsoft Visual C++
+v14 Redistributable (x64), installed centrally. Install the supported version
+from https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/
+if missing. The UCRT is a Windows component. No app-local UCRT or VC runtime
+DLLs are intentionally distributed. Installation of this system prerequisite
+may require administrator rights; subsequent use is offline.
+
+Windows 10/11 x64 et Windows Server compatibles : installer si nécessaire le
+redistribuable Microsoft Visual C++ v14 x64 depuis la page officielle ci-dessus.
+Cette opération peut nécessiter un administrateur. LibreGED NG fonctionne ensuite
+hors connexion. Python n'est pas nécessaire sur le poste utilisateur.

@@ -14,3 +14,8 @@ LibreOffice, Poppler/pdftotext and scanning tools are optional external programs
 
 Les notices collectées automatiquement ne constituent pas une validation juridique.
 Vérifier également les droits des ressources graphiques et de Companion avant diffusion publique.
+
+Windows uses Pystray 0.19.5 under LGPL v3; see `legal/pystray-0.19.5/`
+for GPL/LGPL texts and `legal/lgpl-source/` for the upstream and installed source.
+See `docs/BUILD_FROM_SOURCE.md` for modification and rebuilding instructions.
+Modification and reverse engineering to debug library modifications are permitted.
