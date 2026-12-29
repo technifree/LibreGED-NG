@@ -67,6 +67,11 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Collect native dependency provenance and source evidence
+        run: |
+          python packaging/audit_native.py
+          python packaging/collect_lgpl_source.py
+
       - name: Upload legal review evidence (not a release package)
         uses: actions/upload-artifact@v6
         with:
