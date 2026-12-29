@@ -62,6 +62,9 @@ def main():
     if sys.platform in ('win32', 'linux'):
         from windows_source_notice import collect as collect_windows_source
         collect_windows_source(ROOT / 'build/legal')
+    if sys.platform == 'linux':
+        from linux_release_notices import collect as collect_linux_notices
+        collect_linux_notices(ROOT / 'build/legal')
     import shutil
     docs = ROOT / "build/release-docs"
     docs.mkdir(exist_ok=True)
@@ -75,7 +78,8 @@ def main():
     if sys.platform == 'darwin':
         binary = ROOT/'dist/LibreGED NG.app/Contents/MacOS/LibreGED-NG'
     if sys.platform == 'linux':
-        from linux_runtime_policy import verify
+        from linux_runtime_policy import remove_host_runtimes, verify
+        remove_host_runtimes(ROOT / 'dist/LibreGED-NG')
         verify(ROOT / 'dist/LibreGED-NG')
     result = subprocess.run([str(binary), '--self-check'], cwd=ROOT, check=True, capture_output=True, text=True)
     report = json.loads(result.stdout)
