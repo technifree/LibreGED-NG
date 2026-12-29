@@ -1,0 +1,7 @@
+# Sécurité / Security
+
+RC1 est une version de recette. Ne pas exposer directement LibreGED NG sur Internet. En réseau, utiliser HTTPS avec certificat de confiance, limiter le pare-feu au LAN, exécuter le service avec un compte non privilégié et protéger les clés TLS et le profil. SQLite doit rester sur un disque local. Vérifier les droits des utilisateurs et tester les restaurations. Après redémarrage, déverrouiller explicitement les sauvegardes chiffrées planifiées. Les archives temporaires en clair peuvent subsister après un arrêt brutal ; protéger le volume de travail.
+
+Signaler les vulnérabilités au mainteneur par un canal privé convenu avant de communiquer des détails exploitables. Aucun canal privé dédié n'est encore confirmé ; ne pas publier de secrets ni de documents dans une issue publique. La validation CI ne constitue pas un audit de sécurité indépendant.
+
+RC1 is a test candidate. Do not expose LibreGED NG directly to the Internet. Use trusted HTTPS, restrict firewall access to the private LAN, run with limited privileges, protect TLS keys and profiles, keep SQLite local, verify permissions and test restores. Encrypted scheduled backups need explicit unlock after restart. Temporary plaintext archives may survive abrupt termination; protect the working volume. Report vulnerabilities privately to the maintainer through an agreed channel; no dedicated channel is confirmed yet. Never disclose secrets or documents in public issues. CI is not an independent security audit.

@@ -3,7 +3,7 @@ name: LibreGED NG - macOS
 on:
   workflow_dispatch:
   push:
-    branches: [dev-0.7.0-alpha4, dev-0.8.0]
+    branches: [dev-0.7.0-alpha4, dev-0.8.0, dev-1.0.0-rc1]
 
 permissions:
   contents: read

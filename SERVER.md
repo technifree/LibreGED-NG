@@ -1,4 +1,6 @@
-# LibreGED NG 0.8.0-alpha4 : Server Linux (candidat technique)
+# LibreGED NG 1.0.0-rc1 : Server Linux (candidat technique)
+
+> RC1 : consulter README.md et RELEASE_CHECKLIST.md pour les limites et validations actuelles. / See README_EN.md and RELEASE_CHECKLIST.md for current limitations and validation. Historical sections are retained.
 
 Ce jalon ne remplace pas l'installation de production. Il ajoute un mode de démarrage dédié, sans navigateur et sans saisie au démarrage, à l'exécutable commun. Les commandes ci-dessous sont réservées à un serveur de recette. L’assistant de création de profil et l’export launchd sont inclus ; le service Windows natif est ajouté en alpha3 (recette requise). Aucun port n'est ouvert par le constructeur et aucune unité n'est installée automatiquement.
 

@@ -5,6 +5,8 @@ ROOT = Path(SPECPATH).parent
 icon = str(ROOT/'packaging/libreged.ico')
 a = Analysis([str(ROOT/'libreged_launcher.py')], pathex=[str(ROOT)],
     binaries=[], datas=[(str(ROOT/'web'), 'web'),
+        (str(ROOT/'LICENSE'), '.'), (str(ROOT/'THIRD_PARTY_NOTICES.md'), '.'),
+        (str(ROOT/'build/legal'), 'legal'), (str(ROOT/'build/release-docs'), 'docs'),
         (str(ROOT/'companion/LibreGED_Companion_v0.5.3.zip'), 'companion')],
     hiddenimports=['tkinter','_tkinter','pystray._win32','PIL.PngImagePlugin',
         'win32gui','win32con','win32process','win32security','win32api','win32event','pywintypes','psutil','servicemanager','win32service','win32serviceutil'],

@@ -28,6 +28,10 @@ def command():
             '--distpath', str(ROOT / 'dist'), '--workpath', str(ROOT / 'build'),
             '--specpath', str(ROOT / 'build'),
             '--add-data', f'{ROOT / "web"}:web',
+            '--add-data', f'{ROOT / "LICENSE"}:.',
+            '--add-data', f'{ROOT / "THIRD_PARTY_NOTICES.md"}:.',
+            '--add-data', f'{ROOT / "build/legal"}:legal',
+            '--add-data', f'{ROOT / "build/release-docs"}:docs',
             '--add-data', f'{ROOT / "companion" / "LibreGED_Companion_v0.5.3.zip"}:companion',
             '--hidden-import', 'tkinter', '--hidden-import', '_tkinter',
             *tray, str(ROOT / 'libreged_launcher.py')]
@@ -52,6 +56,13 @@ def main():
             parser.exit(1, 'Installer les dépendances actualisées / Install updated packaging/requirements-build.txt.\n')
     subprocess.run([sys.executable, str(ROOT / 'libreged_launcher.py'), '--self-check'], cwd=ROOT, check=True)
     (ROOT / "build").mkdir(exist_ok=True)
+    from collect_legal import collect
+    collect(ROOT / "build/legal")
+    import shutil
+    docs = ROOT / "build/release-docs"
+    docs.mkdir(exist_ok=True)
+    for name in ("README.md", "README_EN.md", "GUIDE_UTILISATEUR.md", "USER_GUIDE.md", "SERVER.md", "SERVER_EN.md", "PORTABLE.md", "WINDOWS.md", "MACOS.md", "GUIDE_COMPANION.md", "GUIDE_SAUVEGARDE.md", "GUIDE_SAUVEGARDE_EN.md", "SECURITY.md"):
+        shutil.copyfile(ROOT / name, docs / name)
     subprocess.run(cmd, cwd=ROOT, check=True)
     binary = ROOT / 'dist' / 'LibreGED-NG' / ('LibreGED-NG.exe' if sys.platform == 'win32' else 'LibreGED-NG')
     if sys.platform == 'darwin':

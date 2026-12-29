@@ -3,7 +3,7 @@ name: LibreGED NG - Windows x64
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev-0.7.0-alpha3, dev-0.7.0-alpha4, dev-0.8.0]
+    branches: [main, dev-0.7.0-alpha3, dev-0.7.0-alpha4, dev-0.8.0, dev-1.0.0-rc1]
 
 permissions:
   contents: read
@@ -66,12 +66,20 @@ jobs:
         run: python packaging/smoke_portable.py --archive-dir dist/portable-packages
       - name: Archive separate Windows Server test bundle
         run: python -c "import shutil; from server import APP_VERSION; shutil.make_archive('dist/LibreGED-NG-'+APP_VERSION+'-windows-x64-server', 'zip', 'dist/LibreGED-NG')"
+      - name: Server archive checksum
+        shell: pwsh
+        run: |
+          $archive = @(Get-ChildItem dist/*-windows-x64-server.zip)
+          if ($archive.Count -ne 1) { throw 'Expected one Server archive.' }
+          $hash = (Get-FileHash $archive[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -Encoding ascii -Path ($archive[0].FullName + '.sha256') -Value ($hash + '  ' + $archive[0].Name)
       - name: Upload Windows test installer (no GitHub Release)
         uses: actions/upload-artifact@v6
         with:
           name: LibreGED-NG-Windows-x64
           path: |
             dist/*-windows-x64-server.zip
+            dist/*-windows-x64-server.zip.sha256
             dist/windows-packages/*.exe
             dist/windows-packages/*.sha256
             dist/LibreGED-NG/build-report.json

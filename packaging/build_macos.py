@@ -5,6 +5,7 @@ Test distribution: ad-hoc code signature, not Developer ID notarized.
 import argparse
 import json
 import platform
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -40,6 +41,8 @@ def build(app,output):
     with tempfile.TemporaryDirectory(prefix='.macos-',dir=output) as temp:
         temp=Path(temp); stage=temp/'desktop';stage.mkdir()
         run('ditto',app,stage/'LibreGED NG.app');(stage/'Applications').symlink_to('/Applications')
+        for name in ('LICENSE','THIRD_PARTY_NOTICES.md'):
+            shutil.copyfile(ROOT/name,stage/name)
         dmg=temp/(basename+'.dmg')
         run('hdiutil','create','-volname','LibreGED NG','-srcfolder',stage,'-format','UDZO','-ov',dmg)
         run('hdiutil','verify',dmg)

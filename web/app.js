@@ -2670,7 +2670,7 @@ function showInfo(){
 
     const facts=el('div','about-facts');
     const fact=(label,value)=>{const item=el('div','about-fact');item.append(el('span','about-fact-label',label),el('strong','',value));facts.append(item);};
-    fact(l.version,state.version||'—');fact(l.mode,state.network?l.network:l.local);fact(l.platform,l.engine);
+    fact(l.version,state.version||'—');fact(state.lang==='fr'?'Licence':'License','MIT');fact(l.mode,state.network?l.network:l.local);fact(l.platform,l.engine);
     wrap.append(facts);
 
     const heading=(title)=>el('h4','about-heading',title);

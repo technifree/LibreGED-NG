@@ -26,6 +26,8 @@ def init_folder(folder):
     for name in ('Data','Documents','Sauvegardes'):
         (folder/name).mkdir()
     shutil.copyfile(ROOT/'PORTABLE.md',folder/'LISEZMOI-PORTABLE.md')
+    for name in ('LICENSE','THIRD_PARTY_NOTICES.md'):
+        shutil.copyfile(ROOT/name,folder/name)
 
 
 def publish(candidate, output):

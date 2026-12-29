@@ -1,5 +1,7 @@
 # LibreGED NG Server — alpha3
 
+> RC1 : consulter README.md et RELEASE_CHECKLIST.md pour les limites et validations actuelles. / See README_EN.md and RELEASE_CHECKLIST.md for current limitations and validation. Historical sections are retained.
+
 Use a new test library and a dedicated unprivileged account. Keep SQLite and profile data on a local disk; documents may reside on a system-mounted NAS. Keep TLS keys outside the library. Obtain a trusted certificate with a SAN matching the private network hostname/IP; no automatic certificate issuance or renewal is included.
 
 Linux: install the DEB, then run `libreged-server interactive --lang en` as the service account. A desktop is not required. `libreged-server gui --lang en` is optional. Verify with `libreged-server check --data /PATH/Data`. For automated provisioning use `prepare --data /PATH/Data --root /PATH/Documents --hostname ged.example.test --port 8772 --cert /PATH/cert.pem --key /PATH/key.pem --password-stdin`, reading the password from a secure secret source through stdin. Existing profiles are not overwritten.

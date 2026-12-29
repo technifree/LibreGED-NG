@@ -94,7 +94,7 @@ exec /opt/libreged-ng/LibreGED-NG "$@"
     shutil.copyfile(ROOT/'web/assets/pwa-512.png', icon)
     docs = root/'usr/share/doc/libreged-ng'
     docs.mkdir(parents=True, exist_ok=True)
-    for name in ('README.md','LISEZMOI.md','DISTRIBUTION.md','GUIDE_SAUVEGARDE.md','GUIDE_SAUVEGARDE_EN.md','GUIDE_RESEAU.md','GUIDE_COMPANION.md','SERVER.md','SERVER_EN.md'):
+    for name in ('LICENSE','THIRD_PARTY_NOTICES.md','GUIDE_UTILISATEUR.md','USER_GUIDE.md','README_EN.md','README.md','LISEZMOI.md','DISTRIBUTION.md','GUIDE_SAUVEGARDE.md','GUIDE_SAUVEGARDE_EN.md','GUIDE_RESEAU.md','GUIDE_COMPANION.md','SERVER.md','SERVER_EN.md'):
         shutil.copyfile(ROOT/name, docs/name)
     if appimage:
         write(root/'AppRun', '''#!/bin/sh
