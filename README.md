@@ -1,29 +1,44 @@
-# LibreGED NG 1.0.0
+# LibreGED NG 1.0.1
 
-Gestion documentaire locale et réseau, sans service cloud obligatoire. Version 1.0.0. [English](README_EN.md)
+**Vos documents, chez vous.**
 
-## Choisir son édition
+Gestion électronique de documents libre, pour un ordinateur personnel ou un réseau privé. Classez, recherchez, prévisualisez et partagez vos documents sans abonnement ni cloud obligatoire.
 
-| Édition | Linux x86_64 | Windows x64 | macOS Intel / Apple Silicon |
-|---|---|---|---|
-| Desktop | DEB ou AppImage | EXE | DMG |
-| Portable | tar.gz (AppImage et profil) | ZIP | ZIP |
-| Server | DEB et systemd | ZIP Server et SCM | APP installée et launchd |
+[English](README_EN.md) · [Téléchargements GitHub](https://github.com/technifree/LibreGED-NG/releases/tag/v1.0.1) · [Signaler un problème](https://github.com/technifree/LibreGED-NG/issues)
 
-Desktop : installer, ouvrir LibreGED NG, choisir le mode autonome puis le dossier documentaire. Le profil reste sur le poste. Portable : extraire l'archive entière dans un dossier accessible en écriture et conserver ensemble le programme, le marqueur et les données. Server : suivre le guide administrateur, en console ou via le formulaire de configuration graphique (installation du service séparée). Ne pas utiliser un exécutable portable comme service système.
+## Télécharger
 
-## Guides
+| Système | Édition | Fichier à choisir |
+|---|---|---|
+| Windows x64 | Installation | `*-windows-x64-setup.exe` |
+| Windows x64 | Portable | `*-windows-x64-portable.zip` |
+| Windows x64 | Serveur | `*-windows-x64-server.zip` |
+| Linux x86_64 | Installation / serveur | `libreged-ng_1.0.1_amd64.deb` |
+| Linux x86_64 | Sans installation | `*-x86_64.AppImage` |
+| Linux x86_64 | Portable | `*-linux-x86_64-portable.tar.gz` |
+| macOS Intel | Installation | `*-macos-x86_64.dmg` |
+| macOS Intel | Portable | `*-macos-x86_64-portable.zip` |
 
-- [Guide utilisateur](GUIDE_UTILISATEUR.md) / [English](USER_GUIDE.md)
-- [Installation Server](SERVER.md) / [English](SERVER_EN.md)
-- [Portable](PORTABLE.md), [Windows](WINDOWS.md), [macOS](MACOS.md), [construction des distributions](DISTRIBUTION.md)
-- [Companion](GUIDE_COMPANION.md), [sauvegarde et restauration](GUIDE_SAUVEGARDE.md) / [English](GUIDE_SAUVEGARDE_EN.md)
-- [Sécurité](SECURITY.md), [recette avant publication](RELEASE_CHECKLIST.md), [notes de version](RELEASE_1.0.0.md)
+**Disponibilité :** seuls les fichiers présents sur la [page de la release](https://github.com/technifree/LibreGED-NG/releases/tag/v1.0.1) sont téléchargeables. Les fichiers Linux ont passé la CI et le démarrage portable a été validé sous LMDE ; leur publication est conditionnée aux vérifications de redistribution. Apple Silicon natif est reporté, Rosetta non validé. Les Mac Intel disposent de paquets non notarisés, avec recette physique encore incomplète.
 
-## Limites connues
+## Choisir son mode
 
-Linux Desktop et service systemd ont été testés sur les révisions précédentes. Windows Desktop a également été essayé ; les services Windows/macOS et les distributions macOS disposent de validations CI antérieures, pas de recette physique complète. Les applications macOS ne sont pas notarisées. Les certificats HTTPS doivent être fournis et approuvés par les clients. Les sauvegardes chiffrées planifiées exigent un déverrouillage après redémarrage. Le contrôle NAS pendant les opérations est spécifique à Linux et ne constitue pas un watchdog permanent. Ne pas exposer le serveur sur Internet. Ne pas remplacer une bibliothèque de production avec cette version sans sauvegarde et essai de restauration.
+- **Autonome :** installez ou ouvrez le programme, choisissez un dossier documentaire, utilisez LibreGED hors Internet.
+- **Portable :** extrayez l'archive entière et conservez programme, marqueur et données ensemble.
+- **Réseau privé :** un moteur sur le serveur, accès depuis le navigateur des utilisateurs via HTTPS. Les documents peuvent être sur un NAS, la base SQLite reste locale au serveur.
 
-Les workflows produisent des artefacts privés de recette, pas de publication automatique.
+## Documentation
 
-Licence du code LibreGED NG : [MIT](LICENSE) (SPDX: MIT). Les composants tiers restent soumis à leurs propres licences. Les notices et droits des ressources doivent être vérifiés avant diffusion publique.
+| Guide | Français | English |
+|---|---|---|
+| Installation | [Lire](INSTALLATION.md) | [Read](INSTALLATION_EN.md) |
+| Utilisation | [Lire](GUIDE_UTILISATEUR.md) | [Read](USER_GUIDE.md) |
+| Administration et serveur | [Lire](ADMINISTRATION.md) | [Read](ADMINISTRATION_EN.md) |
+
+Références complémentaires (certaines sections sont historiques) : [Companion](GUIDE_COMPANION.md), [Sauvegardes](GUIDE_SAUVEGARDE.md), [Réseau](GUIDE_RESEAU.md), [Sécurité](SECURITY.md), [Construction depuis les sources](BUILD_FROM_SOURCE.md), [Notices tierces](THIRD_PARTY_NOTICES.md).
+
+## À savoir
+
+Aucun Python à installer pour les paquets autonomes ; Companion distant possède ses propres prérequis. Windows requiert le runtime Visual C++ x64. Ne publiez pas le serveur directement sur Internet. HTTPS exige un certificat de confiance fourni par l'administrateur. Après redémarrage, les sauvegardes chiffrées planifiées doivent être déverrouillées. Testez la restauration avant toute migration de production. Les services Windows et macOS disposent de validations CI, sans recette physique complète.
+
+Code sous [licence MIT](LICENSE). Les composants tiers conservent leurs licences respectives ; consulter les notices et les éléments de redistribution accompagnant les binaires concernés. Pas de garantie de support ni de certification de sécurité.
