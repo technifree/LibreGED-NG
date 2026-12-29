@@ -78,3 +78,17 @@ Windows x64 release candidate, source only. Build on a real Windows x64 host usi
 ## Archive portable
 
 Après compilation native réussie : `python packaging/build_portable.py`. Le ZIP autonome est créé dans `dist/portable-packages`. Le workflow Windows inclut également cette archive et teste le déplacement d'une bibliothèque réelle à partir du binaire extrait, sans installation. Extraire entièrement le ZIP et lancer `LibreGED.exe`. Voir `PORTABLE.md`.
+
+## Windows 1.0.1 — runtime prerequisite / Prérequis
+
+Windows 10/11 x64 and compatible Windows Server require the Microsoft Visual C++
+v14 Redistributable (x64), installed centrally. Install the supported version
+from https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/
+if missing. The UCRT is a Windows component. No app-local UCRT or VC runtime
+DLLs are intentionally distributed. Installation of this system prerequisite
+may require administrator rights; subsequent use is offline.
+
+Windows 10/11 x64 et Windows Server compatibles : installer si nécessaire le
+redistribuable Microsoft Visual C++ v14 x64 depuis la page officielle ci-dessus.
+Cette opération peut nécessiter un administrateur. LibreGED NG fonctionne ensuite
+hors connexion. Python n'est pas nécessaire sur le poste utilisateur.

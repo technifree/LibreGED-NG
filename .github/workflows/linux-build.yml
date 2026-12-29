@@ -40,6 +40,8 @@ jobs:
           python -m unittest discover -s tests -p test_runtime_profile.py -v
           dbus-run-session -- python tests/smoke_native_tray_dbus.py
           python -m unittest discover -s tests -p test_linux_packaging.py -v
+          python -m unittest discover -s tests -p test_linux_runtime_policy.py -v
+          python -m unittest discover -s tests -p test_linux_release_host_runtime.py -v
       - name: Managed engine graceful stop test
         run: python -m unittest discover -s tests -p test_managed_service_stop.py -v
       - name: Native bundle and smoke test
@@ -54,12 +56,20 @@ jobs:
         run: |
           curl --fail --location --retry 3 -o "$RUNNER_TEMP/appimagetool-x86_64.AppImage" https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
           chmod +x "$RUNNER_TEMP/appimagetool-x86_64.AppImage"
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/runtime-x86_64" https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64
+          echo "617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46  $RUNNER_TEMP/runtime-x86_64" | sha256sum -c -
+          echo "APPIMAGETOOL_RUNTIME_FILE=$RUNNER_TEMP/runtime-x86_64" >> "$GITHUB_ENV"
       - name: Build AppImage and portable archive
         run: |
           python packaging/build_linux.py --format appimage --appimagetool "$RUNNER_TEMP/appimagetool-x86_64.AppImage"
+          python packaging/verify_appimage_runtime.py "$RUNNER_TEMP/runtime-x86_64" "$(find dist/linux-packages -maxdepth 1 -name '*.AppImage' -type f -print -quit)"
           python packaging/build_portable.py --appimage "$(find dist/linux-packages -maxdepth 1 -name '*.AppImage' -type f -print -quit)"
       - name: Verify portable library relocation
         run: python packaging/smoke_portable.py --archive-dir dist/portable-packages
+      - name: Collect native dependency provenance and source evidence
+        run: |
+          python packaging/audit_native.py
+          python packaging/collect_lgpl_source.py
       - name: Upload Linux test packages (not a GitHub Release)
         uses: actions/upload-artifact@v6
         with:

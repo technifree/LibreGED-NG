@@ -136,3 +136,17 @@ Vérifier HTTPS et les journaux du profil. Le LaunchDaemon est configuré pour d
 Sous Linux, déclarer `--mount-point` lors de la génération du service (ou `--server-mount` au démarrage direct). Si LibreGED détecte un montage absent ou une identité de montage/bibliothèque différente, les requêtes API documentaires sont refusées (HTTP 503), les indexations ne purgent pas les anciennes entrées et les sauvegardes en cours sont refusées avant publication lorsqu’une anomalie est détectée. Vérifier le montage réel puis redémarrer le service. Ne pas redémarrer sur un autre partage par erreur. La bascule automatique vers une bibliothèque restaurée est désactivée pour ces profils : restaurer dans un dossier distinct et procéder à une migration contrôlée hors ligne. Les parcours incomplets conservent les entrées absentes de l’index sur tous les systèmes.
 
 Cette protection à la demande ne constitue pas un moniteur indépendant : un montage CIFS/NFS bloqué peut bloquer les appels système, et une coupure entre deux contrôles peut ne pas être détectée. La protection de montage pendant l’exécution est Linux uniquement ; le contrôle UNC/macOS et la validation sur un véritable NAS restent ouverts. Le déverrouillage autonome des sauvegardes chiffrées et l’émission automatique de certificats ne sont pas inclus dans cette révision.
+
+## Windows 1.0.1 — runtime prerequisite / Prérequis
+
+Windows 10/11 x64 and compatible Windows Server require the Microsoft Visual C++
+v14 Redistributable (x64), installed centrally. Install the supported version
+from https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/
+if missing. The UCRT is a Windows component. No app-local UCRT or VC runtime
+DLLs are intentionally distributed. Installation of this system prerequisite
+may require administrator rights; subsequent use is offline.
+
+Windows 10/11 x64 et Windows Server compatibles : installer si nécessaire le
+redistribuable Microsoft Visual C++ v14 x64 depuis la page officielle ci-dessus.
+Cette opération peut nécessiter un administrateur. LibreGED NG fonctionne ensuite
+hors connexion. Python n'est pas nécessaire sur le poste utilisateur.

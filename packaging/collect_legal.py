@@ -23,7 +23,7 @@ def collect(target):
             (folder/'METADATA.txt').write_text(raw, encoding='utf-8')
         for i, f in enumerate(dist.files or []):
             parts = [part.lower() for part in f.parts]
-            if not any(part.startswith(('license','licence','copying','notice','copyright')) for part in parts):
+            if not parts[-1].startswith(('license','licence','copying','notice','copyright','authors')) and parts[-1] != 'license.terms':
                 continue
             source = Path(dist.locate_file(f))
             if source.is_file():

@@ -31,6 +31,8 @@ def pe_info(path):
 
 
 def validate_bundle(bundle):
+    from windows_runtime_policy import verify
+    verify(bundle)
     engine = bundle/'LibreGED-NG.exe'
     gui = bundle/'LibreGED.exe'
     if not (bundle/'_internal').is_dir() or not engine.is_file() or not gui.is_file():

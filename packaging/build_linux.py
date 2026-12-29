@@ -114,7 +114,7 @@ def build_deb(bundle, output, arch, glibc):
         root = Path(name)/'package'; root.mkdir()
         stage(root, bundle)
         # Conservative host baseline; X11 libraries needed by bundled Tcl/Tk.
-        deps = f'libc6 (>= {glibc}), xdg-utils, libx11-6, libxext6, libxft2, libxrender1, libfontconfig1, libfreetype6, libxss1, libstdc++6, libgcc-s1, zlib1g'
+        deps = f'libc6 (>= {glibc}), xdg-utils, libx11-6, libxext6, libxft2, libxrender1, libfontconfig1, libfreetype6, libxss1, libstdc++6 (>= 12), libgcc-s1 (>= 12), zlib1g'
         size = sum(p.stat().st_size for p in root.rglob('*') if p.is_file() and not p.is_symlink()) // 1024 + 1
         write(root/'DEBIAN/control', f'''Package: libreged-ng
 Version: {version}
@@ -155,7 +155,9 @@ def build_appimage(appdir, output, arch, tool):
     target = output/f'LibreGED-NG-{VERSION}-{arch}.AppImage'
     with tempfile.TemporaryDirectory(prefix='.image-', dir=output) as name:
         temp = Path(name)/target.name
-        subprocess.run([str(tool), '--no-appstream', str(appdir), str(temp)], check=True,
+        runtime = os.environ.get('APPIMAGETOOL_RUNTIME_FILE')
+        runtime_args = ['--runtime-file', runtime] if runtime else []
+        subprocess.run([str(tool), '--no-appstream', *runtime_args, str(appdir), str(temp)], check=True,
                        env=dict(os.environ, ARCH=arch, APPIMAGE_EXTRACT_AND_RUN='1'))
         if not temp.is_file(): raise RuntimeError('appimagetool did not produce an image')
         temp.chmod(0o755)

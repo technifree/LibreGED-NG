@@ -34,7 +34,8 @@ def command():
             '--add-data', f'{ROOT / "build/release-docs"}:docs',
             '--add-data', f'{ROOT / "companion" / "LibreGED_Companion_v0.5.3.zip"}:companion',
             '--hidden-import', 'tkinter', '--hidden-import', '_tkinter',
-            *tray, str(ROOT / 'libreged_launcher.py')]
+            '--exclude-module', 'readline', '--exclude-module', 'rlcompleter',
+             *tray, str(ROOT / 'libreged_launcher.py')]
 
 
 def main():
@@ -58,15 +59,28 @@ def main():
     (ROOT / "build").mkdir(exist_ok=True)
     from collect_legal import collect
     collect(ROOT / "build/legal")
+    if sys.platform in ('win32', 'linux'):
+        from windows_source_notice import collect as collect_windows_source
+        collect_windows_source(ROOT / 'build/legal')
+    if sys.platform == 'linux':
+        from linux_release_notices import collect as collect_linux_notices
+        collect_linux_notices(ROOT / 'build/legal')
     import shutil
     docs = ROOT / "build/release-docs"
     docs.mkdir(exist_ok=True)
-    for name in ("README.md", "README_EN.md", "GUIDE_UTILISATEUR.md", "USER_GUIDE.md", "SERVER.md", "SERVER_EN.md", "PORTABLE.md", "WINDOWS.md", "MACOS.md", "GUIDE_COMPANION.md", "GUIDE_SAUVEGARDE.md", "GUIDE_SAUVEGARDE_EN.md", "SECURITY.md"):
+    for name in ("README.md", "README_EN.md", "GUIDE_UTILISATEUR.md", "USER_GUIDE.md", "SERVER.md", "SERVER_EN.md", "PORTABLE.md", "WINDOWS.md", "MACOS.md", "GUIDE_COMPANION.md", "GUIDE_SAUVEGARDE.md", "GUIDE_SAUVEGARDE_EN.md", "SECURITY.md", "BUILD_FROM_SOURCE.md"):
         shutil.copyfile(ROOT / name, docs / name)
     subprocess.run(cmd, cwd=ROOT, check=True)
+    if sys.platform == 'win32':
+        from windows_runtime_policy import verify
+        verify(ROOT / 'dist/LibreGED-NG')
     binary = ROOT / 'dist' / 'LibreGED-NG' / ('LibreGED-NG.exe' if sys.platform == 'win32' else 'LibreGED-NG')
     if sys.platform == 'darwin':
         binary = ROOT/'dist/LibreGED NG.app/Contents/MacOS/LibreGED-NG'
+    if sys.platform == 'linux':
+        from linux_runtime_policy import remove_host_runtimes, verify
+        remove_host_runtimes(ROOT / 'dist/LibreGED-NG')
+        verify(ROOT / 'dist/LibreGED-NG')
     result = subprocess.run([str(binary), '--self-check'], cwd=ROOT, check=True, capture_output=True, text=True)
     report = json.loads(result.stdout)
     if report.get('frozen') is not True or not report.get('crypto') or not report.get('resources') or (sys.platform == 'linux' and (report.get('tray_modules') is not True or report.get('native_tray_modules') is not True)):

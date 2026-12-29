@@ -41,3 +41,17 @@ Use the non-portable app in administrator-managed `/Applications`, with a dedica
 ## Runtime NAS protection (alpha4)
 
 On Linux, set `--mount-point` when generating the systemd unit (or `--server-mount` for direct startup). The guard checks mount and library identity before API operations, during indexing and before publishing backups. A detected loss or replacement latches the failure until the mount is verified and the service restarted. Document API calls return HTTP 503; incomplete scans preserve missing index entries. Online activation of restored libraries is disabled for guarded profiles; restore separately and migrate offline. This is an on-demand guard, not a continuous watchdog: blocked network filesystem calls can still hang and outages between checks may escape detection. Windows/macOS mount guards, real NAS testing, unattended encrypted backups and certificate issuance remain outstanding.
+
+## Windows 1.0.1 — runtime prerequisite / Prérequis
+
+Windows 10/11 x64 and compatible Windows Server require the Microsoft Visual C++
+v14 Redistributable (x64), installed centrally. Install the supported version
+from https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/
+if missing. The UCRT is a Windows component. No app-local UCRT or VC runtime
+DLLs are intentionally distributed. Installation of this system prerequisite
+may require administrator rights; subsequent use is offline.
+
+Windows 10/11 x64 et Windows Server compatibles : installer si nécessaire le
+redistribuable Microsoft Visual C++ v14 x64 depuis la page officielle ci-dessus.
+Cette opération peut nécessiter un administrateur. LibreGED NG fonctionne ensuite
+hors connexion. Python n'est pas nécessaire sur le poste utilisateur.
