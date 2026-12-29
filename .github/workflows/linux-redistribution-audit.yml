@@ -1,0 +1,38 @@
+name: Linux redistribution final evidence
+on:
+  push:
+    branches: [audit-linux-redistribution-101]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [runtime, cryptography]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch official Linux build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 52619900395 --repo technifree/LibreGED-NG --dir input
+      - name: Rebuild modified libfuse and test original payload
+        if: matrix.task == 'runtime'
+        run: bash audit/runtime-test.sh
+      - uses: actions/setup-python@v5
+        if: matrix.task == 'cryptography'
+        with:
+          python-version: '3.13'
+      - name: Match wheel and gather notices
+        if: matrix.task == 'cryptography'
+        run: python audit/crypto.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: redistribution-${{ matrix.task }}
+          path: evidence/
+          if-no-files-found: warn
