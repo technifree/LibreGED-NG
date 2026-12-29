@@ -1,6 +1,6 @@
-# LibreGED NG Portable — candidat 1.0.0-rc1
+# LibreGED NG Portable — candidat 1.0.0
 
-> RC1 : consulter README.md et RELEASE_CHECKLIST.md pour les limites et validations actuelles. / See README_EN.md and RELEASE_CHECKLIST.md for current limitations and validation. Historical sections are retained.
+> 1.0.0 : consulter README.md et RELEASE_CHECKLIST.md pour les limites et validations actuelles. / See README_EN.md and RELEASE_CHECKLIST.md for current limitations and validation. Historical sections are retained.
 
 **Extraire l'archive entière**, dans un dossier accessible en écriture. Ne pas lancer depuis le gestionnaire d'archives ou une image disque en lecture seule. Le fichier `LibreGED.portable` identifie le mode portable. Conserver ce fichier à côté du programme, ainsi que `Data`, `Documents` et `Sauvegardes`.
 

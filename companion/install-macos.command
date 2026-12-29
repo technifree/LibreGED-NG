@@ -31,6 +31,9 @@ rm -f "$SCRIPT"
 CONTENTS="$APP/Contents"
 mkdir -p "$CONTENTS/Resources" "$CONTENTS/MacOS"
 cp "$HERE/companion.py" "$CONTENTS/Resources/companion.py"
+for notice in LICENSE THIRD_PARTY_NOTICES.md; do
+  if [[ -f "$HERE/$notice" ]]; then cp "$HERE/$notice" "$CONTENTS/Resources/$notice"; fi
+done
 cat > "$CONTENTS/MacOS/launch-companion" <<EOF
 #!/bin/sh
 exec "$PYTHON" "$CONTENTS/Resources/companion.py" "\$@"

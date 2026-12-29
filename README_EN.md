@@ -1,6 +1,6 @@
-# LibreGED NG 1.0.0-rc1
+# LibreGED NG 1.0.0
 
-Local and private-network document management without a mandatory cloud service. This is a test release candidate, not a stable release. [Français](README.md)
+Local and private-network document management without a mandatory cloud service. Version 1.0.0. [Français](README.md)
 
 | Edition | Linux x86_64 | Windows x64 | macOS Intel / Apple Silicon |
 |---|---|---|---|
@@ -13,7 +13,7 @@ Desktop: install and choose a document folder in the first-run wizard. Portable:
 - [User guide](USER_GUIDE.md)
 - [Server installation and administration](SERVER_EN.md)
 - [Backup and recovery](GUIDE_SAUVEGARDE_EN.md)
-- [Security](SECURITY.md), [release notes](RELEASE_1.0.0-rc1.md), [release checklist](RELEASE_CHECKLIST.md)
+- [Security](SECURITY.md), [release notes](RELEASE_1.0.0.md), [release checklist](RELEASE_CHECKLIST.md)
 
 Prior versions have undergone Linux Desktop/systemd and Windows Desktop user testing. Windows/macOS services and macOS distributions have prior CI validation, not full physical testing. macOS apps are not notarized. TLS certificates must be provided and trusted by clients. Encrypted scheduled backups require manual unlock after restart. Runtime NAS guarding is Linux-specific and is not a continuous watchdog. Do not expose the server directly to the Internet. Back up and test restoration before migrating production data.
 

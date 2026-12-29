@@ -34,7 +34,7 @@ class FolderColorTests(unittest.TestCase):
             with self.opener.open(req,timeout=15) as r:return json.load(r)
         except urllib.error.HTTPError as e:return {'status':e.code,'error':json.load(e).get('error','')}
     def test_palette_and_security(self):
-        self.assertEqual(self.call('bootstrap')['version'],'1.0.0-rc1')
+        self.assertEqual(self.call('bootstrap')['version'],'1.0.0')
         item=self.call('folder-color',{'path':'Projets','color':'blue'})['item']
         self.assertEqual(item['color'],'blue')
         self.assertEqual(self.call('list')['items'][0]['color'],'blue')

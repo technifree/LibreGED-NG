@@ -1,6 +1,6 @@
 # LibreGED NG Server — alpha3
 
-> RC1 : consulter README.md et RELEASE_CHECKLIST.md pour les limites et validations actuelles. / See README_EN.md and RELEASE_CHECKLIST.md for current limitations and validation. Historical sections are retained.
+> 1.0.0 : consulter README.md et RELEASE_CHECKLIST.md pour les limites et validations actuelles. / See README_EN.md and RELEASE_CHECKLIST.md for current limitations and validation. Historical sections are retained.
 
 Use a new test library and a dedicated unprivileged account. Keep SQLite and profile data on a local disk; documents may reside on a system-mounted NAS. Keep TLS keys outside the library. Obtain a trusted certificate with a SAN matching the private network hostname/IP; no automatic certificate issuance or renewal is included.
 
@@ -10,7 +10,7 @@ Generate the unit with `libreged-server systemd --data /PATH/Data --user SERVICE
 
 Windows: use the console executable `LibreGED-NG.exe --server-config interactive --lang en` from PowerShell, then `--server-config check --data C:\PATH\Data` and `--server-service --data C:\PATH\Data` for foreground operation. A native SCM service candidate is provided in alpha3; see the dedicated section below. Use UNC paths for NAS access and verify account permissions.
 
-macOS: use `/Applications/LibreGED\ NG.app/Contents/MacOS/LibreGED-NG --server-config interactive --lang en`. Export a candidate LaunchDaemon with `--server-config launchd --data /PATH/Data --user SERVICEUSER`. Review before installing as root:wheel (0644) in `/Library/LaunchDaemons`. Native launchd operation is not yet validated. No GUI is required for the CLI. Keep the executable in an administrator-managed location.
+macOS: use `/Applications/LibreGED\ NG.app/Contents/MacOS/LibreGED-NG --server-config interactive --lang en`. Export a candidate LaunchDaemon with `--server-config launchd --data /PATH/Data --user SERVICEUSER`. Review before installing as root:wheel (0644) in `/Library/LaunchDaemons`. Native launchd operation passed CI; physical testing remains outstanding. No GUI is required for the CLI. Keep the executable in an administrator-managed location.
 
 All platforms: verify client certificate trust, restrict firewall access to your private network, and do not expose the server directly to the Internet. Encrypted scheduled backup unlocking after restart is not yet automated.
 

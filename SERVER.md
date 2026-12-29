@@ -1,6 +1,6 @@
-# LibreGED NG 1.0.0-rc1 : Server Linux (candidat technique)
+# LibreGED NG 1.0.0 : Server Linux (candidat technique)
 
-> RC1 : consulter README.md et RELEASE_CHECKLIST.md pour les limites et validations actuelles. / See README_EN.md and RELEASE_CHECKLIST.md for current limitations and validation. Historical sections are retained.
+> 1.0.0 : consulter README.md et RELEASE_CHECKLIST.md pour les limites et validations actuelles. / See README_EN.md and RELEASE_CHECKLIST.md for current limitations and validation. Historical sections are retained.
 
 Ce jalon ne remplace pas l'installation de production. Il ajoute un mode de démarrage dédié, sans navigateur et sans saisie au démarrage, à l'exécutable commun. Les commandes ci-dessous sont réservées à un serveur de recette. L’assistant de création de profil et l’export launchd sont inclus ; le service Windows natif est ajouté en alpha3 (recette requise). Aucun port n'est ouvert par le constructeur et aucune unité n'est installée automatiquement.
 
@@ -76,7 +76,7 @@ Pour le DEB, remplacer dans les commandes précédentes `python3 libreged_launch
 
 Sous Windows, utiliser PowerShell et le chemin absolu de `LibreGED-NG.exe` (exécutable console du paquet) suivi de `--server-config interactive --lang fr`, puis `--server-config check --data C:\CHEMIN\Data`. Lancer `--server-service --data C:\CHEMIN\Data` en premier plan sous le compte dédié. Le service SCM Windows est disponible en alpha3 via la procédure dédiée ci-dessous ; ne pas enregistrer directement le mode premier plan avec sc.exe. Pour un NAS, utiliser un chemin UNC et vérifier les droits du compte de service ; les lecteurs mappés d'une session ne sont pas garantis.
 
-Sur macOS, depuis Terminal, utiliser `/Applications/LibreGED\ NG.app/Contents/MacOS/LibreGED-NG --server-config interactive --lang fr`. La commande `--server-config launchd --data /CHEMIN/Data --user COMPTE` exporte un plist à examiner. Un administrateur devra installer ce plist dans `/Library/LaunchDaemons` avec propriétaire root:wheel et mode 0644, après avoir vérifié que le programme est installé dans un emplacement administré et que le compte non-root a les droits nécessaires. La recette launchd réelle reste à faire. Ne pas utiliser un LaunchAgent pour un démarrage sans session. Ne pas activer un service non testé sur la bibliothèque de production.
+Sur macOS, depuis Terminal, utiliser `/Applications/LibreGED\ NG.app/Contents/MacOS/LibreGED-NG --server-config interactive --lang fr`. La commande `--server-config launchd --data /CHEMIN/Data --user COMPTE` exporte un plist à examiner. Un administrateur devra installer ce plist dans `/Library/LaunchDaemons` avec propriétaire root:wheel et mode 0644, après avoir vérifié que le programme est installé dans un emplacement administré et que le compte non-root a les droits nécessaires. Le cycle de vie launchd a passé la CI ; la recette sur une machine réelle reste à faire. Ne pas utiliser un LaunchAgent pour un démarrage sans session. Ne pas activer un service non testé sur la bibliothèque de production.
 
 ## Alpha3 : service Windows natif (candidat, recette CI requise)
 

@@ -19,6 +19,9 @@ CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 DESKTOP_DIR="$DATA_HOME/applications"
 mkdir -p "$APP_DIR" "$BIN_DIR" "$DESKTOP_DIR" "$CONFIG_HOME"
 install -m 700 "$HERE/companion.py" "$APP_DIR/companion.py"
+for notice in LICENSE THIRD_PARTY_NOTICES.md; do
+  if [[ -f "$HERE/$notice" ]]; then install -m 644 "$HERE/$notice" "$APP_DIR/$notice"; fi
+done
 
 cat > "$BIN_DIR/libreged-companion" <<EOF
 #!/bin/sh

@@ -1897,3 +1897,8 @@ button.tag-chip:hover{transform:translateY(-1px);background:color-mix(in srgb, v
 @media (prefers-reduced-motion:reduce){
   .shell,.sidebar,.main,.main > .preview-head{scroll-behavior:auto}
 }
+
+/* Local license viewer: readable long notices without changing the dialog layout. */
+.legal-text{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;max-height:55vh;overflow:auto;padding:14px;border:1px solid var(--line);border-radius:12px;font-size:12px;line-height:1.55}
+.legal-selector{display:block;width:100%;margin-top:12px;max-width:100%}
+.legal-selector[hidden]{display:none}

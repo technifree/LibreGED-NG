@@ -74,6 +74,10 @@ def session(folder, fake_home, frozen, first):
             req=urllib.request.Request(url+'/api/'+endpoint,data=None if payload is None else json.dumps(payload).encode('utf-8'),headers=headers)
             with browser.open(req,timeout=20) as response:return json.load(response)
         state=request('bootstrap');csrf=state['csrf']
+        legal=request('legal')['documents']
+        item=next(x for x in legal if x['title']=='LICENSE')
+        assert 'MIT License' in request('legal/document?id='+str(item['id']))['text']
+        if frozen:assert any('/' in x['title'] for x in legal), 'Missing bundled notices'
         assert not state['network'] and Path(state['root']).samefile(folder/'Documents'),state
         assert json.loads((folder/'Data/profile.json').read_text(encoding='utf-8'))['root']==PREFIX+'Documents'
         if first:
@@ -111,6 +115,8 @@ def run(archive_dir=None):
         if archive_dir:folder=extract(archive_dir,original)
         else:folder=original/'LibreGED-NG-Portable';init_folder(folder)
         assert (folder/MARKER).read_text(encoding='ascii')==CONTENT
+        for name in ('Data','Documents','Sauvegardes'):
+            assert (folder/name).is_dir() and not any((folder/name).iterdir()), f'Non-empty initial portable directory: {name}'
         (folder/'Documents/document.txt').write_text('Portable document',encoding='utf-8')
         session(folder,fake_home,bool(archive_dir),True)
         print('PASS: portable profile, metadata and backup stored with the application',flush=True)

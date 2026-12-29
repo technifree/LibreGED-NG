@@ -81,6 +81,11 @@ def main():
     if sys.platform == 'win32': details['win32_ipc_smoke'] = 'passed'
     report_path = ROOT/'dist/macos-build-report.json' if sys.platform == 'darwin' else binary.parent/'build-report.json'
     report_path.write_text(json.dumps(details, indent=2), encoding='utf-8')
+    bundle = ROOT/'dist/LibreGED NG.app' if sys.platform == 'darwin' else binary.parent
+    (ROOT/'build/legal/bundle-files.json').write_text(json.dumps({
+        'bundle': bundle.name, 'report': details,
+        'files': sorted(x.relative_to(bundle).as_posix() for x in bundle.rglob('*') if x.is_file() or x.is_symlink())
+    }, indent=2), encoding='utf-8')
     print(json.dumps(details, indent=2))
     print('Bundle:', binary.parent)
     return 0

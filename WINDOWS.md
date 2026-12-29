@@ -1,6 +1,6 @@
-# LibreGED NG 1.0.0-rc1 : Windows x64
+# LibreGED NG 1.0.0 : Windows x64
 
-> RC1 : consulter README.md et RELEASE_CHECKLIST.md pour les limites et validations actuelles. / See README_EN.md and RELEASE_CHECKLIST.md for current limitations and validation. Historical sections are retained.
+> 1.0.0 : consulter README.md et RELEASE_CHECKLIST.md pour les limites et validations actuelles. / See README_EN.md and RELEASE_CHECKLIST.md for current limitations and validation. Historical sections are retained.
 
 Cette archive contient les sources et les outils de construction, pas un EXE déjà compilé. La version alpha2.5 a été validée sur LMDE/Cinnamon/X11, en DEB et AppImage. L'alpha3 ajoute la distribution Windows sans modifier les formats de documents, métadonnées, profils ou sauvegardes. Les essais alpha3 ont été déclarés concluants sous Windows ; la révision alpha4 doit être recompilée et validée.
 
@@ -45,7 +45,7 @@ Si les tests réussissent :
 & $PythonBuild packaging/build_windows.py
 ```
 
-En cas de compilateur non détecté, utiliser `--iscc 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'` avec le vrai chemin. Le résultat attendu est `dist\windows-packages\LibreGED-NG-1.0.0-rc1-windows-x64-setup.exe` et le fichier `.sha256` associé. Ne pas poursuivre si une commande échoue. Le test `packaging/smoke_windows_install.py` est exclusivement réservé au runner GitHub Actions jetable, jamais à un poste réel.
+En cas de compilateur non détecté, utiliser `--iscc 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'` avec le vrai chemin. Le résultat attendu est `dist\windows-packages\LibreGED-NG-1.0.0-windows-x64-setup.exe` et le fichier `.sha256` associé. Ne pas poursuivre si une commande échoue. Le test `packaging/smoke_windows_install.py` est exclusivement réservé au runner GitHub Actions jetable, jamais à un poste réel.
 
 Pour le test de la fenêtre compilée, avant installation :
 

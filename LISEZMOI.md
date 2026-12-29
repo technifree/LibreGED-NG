@@ -1,6 +1,6 @@
-# LibreGED NG v1.0.0-rc1 — Préparation de la distribution autonome
+# LibreGED NG v1.0.0 — Préparation de la distribution autonome
 
-> RC1 : consulter README.md et RELEASE_CHECKLIST.md pour les limites et validations actuelles. / See README_EN.md and RELEASE_CHECKLIST.md for current limitations and validation. Historical sections are retained.
+> 1.0.0 : consulter README.md et RELEASE_CHECKLIST.md pour les limites et validations actuelles. / See README_EN.md and RELEASE_CHECKLIST.md for current limitations and validation. Historical sections are retained.
 
 Candidat macOS Intel/ARM64 et Portable : lire `MACOS.md`, `PORTABLE.md` et `RELEASE_CHECKLIST.md` ; pour Windows, voir `WINDOWS.md`. La version Linux alpha2.5 a été validée sous LMDE/Cinnamon/X11. Version consolidée sur la base de l’alpha6.3 validée sous LMDE. Les sections historiques suivantes ne sont pas des instructions de mise à jour de cette archive complète. Accueil à deux actions, réglages séparés, restauration guidée et destination automatique. La restauration conserve les originaux. Import Web limité à 4 Gio ; chemins serveur et historique également disponibles. Les lanceurs de récupération hors ligne restent disponibles. Voir `GUIDE_SAUVEGARDE.md` pour l’installation de la dépendance facultative, la sauvegarde, le déverrouillage après redémarrage et la restauration. Le mot de passe de sauvegarde est indépendant de celui du compte administrateur. Les archives ZIP des alpha1/alpha2 restent prises en charge.
 

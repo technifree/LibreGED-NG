@@ -48,7 +48,7 @@ MAX_UPLOAD=250*1024*1024
 MAX_BODY=8*1024*1024
 MAX_BACKUP_IMPORT=4*1024*1024*1024
 MAX_DOWNLOAD_RANGE=16*1024*1024
-APP_VERSION='1.0.0-rc1'
+APP_VERSION='1.0.0'
 MAX_NATIVE_SIZE=MAX_UPLOAD
 NATIVE_TICKET_TTL=90
 NATIVE_WRITE_TTL=4*60*60
@@ -58,6 +58,23 @@ NATIVE_OPEN_EXTS=frozenset({
     '.odt','.ods','.odp','.rtf','.txt','.csv','.md','.eml',
     '.jpg','.jpeg','.png','.gif','.bmp','.tif','.tiff','.webp'
 })
+
+def legal_documents():
+    """Only immutable distribution notices, never user/profile paths."""
+    documents=[]
+    for name in ('LICENSE','THIRD_PARTY_NOTICES.md'):
+        source=BASE/name
+        if source.is_file():documents.append((name,source))
+    legal=(BASE/'legal').resolve()
+    if legal.is_dir():
+        for source in sorted(legal.rglob('*')):
+            name=source.name.lower()
+            # Collector prefixes notices with an integer; metadata is not exposed.
+            label=name.split('-',1)[-1] if name.split('-',1)[0].isdigit() else name
+            if not label.startswith(('license','licence','copying','notice','copyright','python-license')):continue
+            if source.is_file() and source.resolve().is_relative_to(legal):
+                documents.append((source.relative_to(legal).as_posix(),source))
+    return documents
 
 class AppError(Exception):
     def __init__(self,code,message):self.code=code;self.message=message
@@ -730,6 +747,19 @@ class Handler(BaseHTTPRequestHandler):
                 raise
             return self.json({'auth':True,'network':self.app.network,'csrf':value[0],'root':str(self.app.store.root) if self.current_user()=='admin' else 'Bibliothèque partagée','user':self.app.access.profile_for(self.current_user()) | {'admin':self.current_user()=='admin'},'version':APP_VERSION,'job':self.app.store.job if self.current_user()=='admin' else {},'features':{'native_local_launch':self.app.native_local_launch and not self.app.network,'libreoffice':bool(office_executable()),'pdftotext':bool(shutil.which('pdftotext')),'scanner':bool(shutil.which('scanimage')),'scan_pdf':bool(shutil.which('img2pdf')),'legacy_extractors':{name:bool(shutil.which(name)) for name in ('antiword','catdoc','xls2csv','catppt','unrtf')}}},extra=self._cookie_headers(token) if token else None)
         self.need_auth()
+        if path=='/api/legal':
+            return self.json({'documents':[{'id':i,'title':title} for i,(title,_) in enumerate(legal_documents())]})
+        if path=='/api/legal/document':
+            documents=legal_documents()
+            index=self.qs('id')
+            if not index.isascii() or not index.isdigit() or len(index)>8 or int(index)>=len(documents):
+                raise AppError(404,'Licence introuvable / License not found')
+            title,source=documents[int(index)]
+            try:
+                with source.open('rb') as stream: raw=stream.read(2*1024*1024+1)
+            except OSError:raise AppError(404,'Licence indisponible / License unavailable')
+            if len(raw)>2*1024*1024:raise AppError(413,'Notice trop volumineuse / Notice too large')
+            return self.json({'title':title,'text':raw.decode('utf-8',errors='replace')})
         s=self.app.store
         if path=='/api/backups':
             self.require_admin();return self.json(self.app.backups.snapshot())

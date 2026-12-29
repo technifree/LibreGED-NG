@@ -75,6 +75,9 @@ def main():
             subprocess.run([str(installer),'/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',
                 '/LANG=french',f'/DIR={install}',f'/LOG={temp/(tag+".log")}'],check=True,timeout=180)
             assert exe.is_file() and (install/'LibreGED.exe').is_file() and (install/'_internal').is_dir()
+            assert (install/'_internal/LICENSE').is_file()
+            assert (install/'_internal/THIRD_PARTY_NOTICES.md').is_file()
+            assert (install/'_internal/legal/build-inventory.json').is_file()
             report=json.loads(subprocess.check_output([str(exe),'--self-check'],text=True,timeout=30))
             assert all(report.get(k) is True for k in ('frozen','win32_modules','crypto','resources'))
         def uninstall():

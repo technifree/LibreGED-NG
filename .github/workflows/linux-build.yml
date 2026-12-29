@@ -3,7 +3,7 @@ name: LibreGED NG - Linux x86_64
 on:
   workflow_dispatch:
   push:
-    branches: [dev-0.7.0-alpha4, dev-0.8.0, dev-1.0.0-rc1]
+    branches: [dev-0.7.0-alpha4, dev-0.8.0, dev-1.0.0-rc1, dev-1.0.0]
 
 permissions:
   contents: read
@@ -71,5 +71,13 @@ jobs:
             dist/portable-packages/*.tar.gz
             dist/portable-packages/*.sha256
             dist/LibreGED-NG/build-report.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload legal review evidence (not a release package)
+        uses: actions/upload-artifact@v6
+        with:
+          name: LibreGED-NG-Legal-Linux-x86_64
+          path: build/legal/
           if-no-files-found: error
           retention-days: 14

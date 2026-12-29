@@ -1,6 +1,6 @@
-# LibreGED NG 1.0.0-rc1 — macOS (candidat)
+# LibreGED NG 1.0.0 — macOS (candidat)
 
-> RC1 : consulter README.md et RELEASE_CHECKLIST.md pour les limites et validations actuelles. / See README_EN.md and RELEASE_CHECKLIST.md for current limitations and validation. Historical sections are retained.
+> 1.0.0 : consulter README.md et RELEASE_CHECKLIST.md pour les limites et validations actuelles. / See README_EN.md and RELEASE_CHECKLIST.md for current limitations and validation. Historical sections are retained.
 
 Deux constructions natives séparées : Intel x86_64 et Apple Silicon arm64. Le workflow `LibreGED NG - macOS` exécute les tests ciblés, compile le bundle `.app` avec Python et Tcl/Tk intégrés, vérifie les ressources et le démarrage du moteur, vérifie la signature ad hoc et fabrique un DMG ainsi qu'un ZIP portable. Aucune GitHub Release automatique. Les runners macOS privés consomment des minutes de compilation ; le workflow est manuel ou lancé sur la branche de développement indiquée.
 

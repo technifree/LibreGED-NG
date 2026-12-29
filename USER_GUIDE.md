@@ -1,4 +1,4 @@
-# User guide: LibreGED NG 1.0.0-rc1
+# User guide: LibreGED NG 1.0.0
 
 ## Install and start
 

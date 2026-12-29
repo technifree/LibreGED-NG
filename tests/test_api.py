@@ -57,6 +57,21 @@ class APITests(unittest.TestCase):
     def get(cls,path):return cls.request(path)
     @classmethod
     def post(cls,path,data):return cls.request(path,'POST',data)
+    def test_legal_documents_are_read_only_and_confined(self):
+        import server
+        with tempfile.TemporaryDirectory() as name:
+            base=Path(name); (base/'legal'/'component').mkdir(parents=True)
+            (base/'LICENSE').write_text('MIT License',encoding='utf-8')
+            (base/'THIRD_PARTY_NOTICES.md').write_text('Notices',encoding='utf-8')
+            (base/'legal'/'component'/'1-LICENSE').write_text('Third party',encoding='utf-8')
+            (base/'legal'/'component'/'METADATA.txt').write_text('Not a notice',encoding='utf-8')
+            with patch.object(server,'BASE',base):
+                items=self.get('legal')['documents']
+                self.assertEqual([x['title'] for x in items],['LICENSE','THIRD_PARTY_NOTICES.md','component/1-LICENSE'])
+                self.assertEqual(self.get('legal/document?id=2')['text'],'Third party')
+                self.assertEqual(self.get('legal/document?id=../../profile.json')['status'],404)
+                self.assertEqual(self.get('legal/document?id=999')['status'],404)
+
     @unittest.skipIf(sys.platform=='win32','POSIX bundle symlink layout')
     def test_static_resources_symlinked_bundle(self):
         import server

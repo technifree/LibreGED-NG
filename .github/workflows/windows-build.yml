@@ -3,7 +3,7 @@ name: LibreGED NG - Windows x64
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev-0.7.0-alpha3, dev-0.7.0-alpha4, dev-0.8.0, dev-1.0.0-rc1]
+    branches: [main, dev-0.7.0-alpha3, dev-0.7.0-alpha4, dev-0.8.0, dev-1.0.0-rc1, dev-1.0.0]
 
 permissions:
   contents: read
@@ -85,5 +85,13 @@ jobs:
             dist/LibreGED-NG/build-report.json
             dist/portable-packages/*.zip
             dist/portable-packages/*.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload legal review evidence (not a release package)
+        uses: actions/upload-artifact@v6
+        with:
+          name: LibreGED-NG-Legal-Windows-x64
+          path: build/legal/
           if-no-files-found: error
           retention-days: 14

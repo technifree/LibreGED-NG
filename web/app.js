@@ -2640,7 +2640,8 @@ function showOptions(){
     }else if(activePreferencesTab==='about'){
       heading(tr('LibreGED NG','LibreGED NG'),tr('Gestion documentaire autonome et réseau.','Standalone and network document management.'));
       const details=group(tr('Application','Application'));
-      line(details,tr('Version','Version'),value(state.version||'0.1.40'));
+      line(details,tr('Version','Version'),value(state.version||'—'));
+      line(details,tr('Licence','License'),value('MIT'));
       line(details,tr('Mode','Mode'),value(state.network?tr('Serveur / réseau','Server / network'):tr('Autonome','Standalone')));
       line(details,tr('Moteur','Engine'),value('Python · SQLite · HTML / CSS / JavaScript'));
       line(details,tr('Bibliothèque','Library'),value(state.root||'—'));
@@ -2654,8 +2655,8 @@ function showOptions(){
   contentModal('',build);modal.classList.add('preferences-dialog');
 }
 const aboutLabels={
-  fr:{title:'À propos de LibreGED NG',subtitle:'Gestion documentaire locale et réseau',version:'Version',platform:'Architecture',mode:'Mode d’accès',local:'Local',network:'Réseau',library:'Bibliothèque',path:'Dossier documentaire',copyPath:'Copier le chemin',copiedPath:'Chemin de la bibliothèque copié',services:'Services disponibles',office:'Aperçus bureautiques',officeYes:'LibreOffice disponible · conversion PDF à la demande',officeNo:'LibreOffice absent · aperçu texte limité selon le format',pdf:'Indexation PDF',pdfYes:'pdftotext disponible · texte des PDF indexable',pdfNo:'pdftotext absent · recherche PDF limitée',available:'Disponible',unavailable:'Indisponible',functions:'Fonctionnalités',features:['Arborescence et vue par icônes','Recherche multi-critères et dossiers contenant','Aperçus images, PDF et Office','Métadonnées et tags hérités','Dossiers personnalisables','Thèmes personnels et numérisation SANE','Corbeille avec restauration'],security:'Sécurité et limites',securityNote:'Les fichiers restent dans le dossier choisi ou sur un partage monté. En mode réseau, protéger la connexion avec HTTPS et un mot de passe. Les PDF numérisés nécessitent un OCR, non inclus.',validation:'Cette version est en validation fonctionnelle : tester les opérations critiques sur une copie de vos documents.',log:'Journal des événements',copyTechnical:'Copier le diagnostic',copiedTechnical:'Informations techniques copiées',copyFailed:'Copie indisponible dans ce navigateur.',details:'Informations techniques',engine:'Python standard · SQLite · HTML / CSS / JavaScript',logLocation:'Fichier journal : data/libreged.log',diagnosticTitle:'Diagnostic LibreGED NG'},
-  en:{title:'About LibreGED NG',subtitle:'Local and network document management',version:'Version',platform:'Architecture',mode:'Access mode',local:'Local',network:'Network',library:'Library',path:'Document folder',copyPath:'Copy path',copiedPath:'Library path copied',services:'Available services',office:'Office previews',officeYes:'LibreOffice available · on-demand PDF conversion',officeNo:'LibreOffice unavailable · limited text fallback',pdf:'PDF indexing',pdfYes:'pdftotext available · PDF text is searchable',pdfNo:'pdftotext unavailable · limited PDF search',available:'Available',unavailable:'Unavailable',functions:'Features',features:['Folder tree and icon view','Multi-criteria search and containing folders','Image, PDF and Office previews','Metadata and inherited tags','Custom folder colors','Personal themes and SANE scanning','Recoverable recycle bin'],security:'Security and limitations',securityNote:'Files stay in the selected local folder or mounted share. In network mode, protect access with HTTPS and a password. Scanned PDFs require OCR, which is not included.',validation:'This version is still undergoing functional validation: test critical operations on copies of your files.',log:'Event log',copyTechnical:'Copy diagnostics',copiedTechnical:'Diagnostic information copied',copyFailed:'Clipboard unavailable in this browser.',details:'Technical information',engine:'Standard Python · SQLite · HTML / CSS / JavaScript',logLocation:'Log file: data/libreged.log',diagnosticTitle:'LibreGED NG diagnostics'}
+  fr:{title:'À propos de LibreGED NG',subtitle:'Gestion documentaire locale et réseau',version:'Version',platform:'Architecture',mode:'Mode d’accès',local:'Local',network:'Réseau',library:'Bibliothèque',path:'Dossier documentaire',copyPath:'Copier le chemin',copiedPath:'Chemin de la bibliothèque copié',services:'Services disponibles',office:'Aperçus bureautiques',officeYes:'LibreOffice disponible · conversion PDF à la demande',officeNo:'LibreOffice absent · aperçu texte limité selon le format',pdf:'Indexation PDF',pdfYes:'pdftotext disponible · texte des PDF indexable',pdfNo:'pdftotext absent · recherche PDF limitée',available:'Disponible',unavailable:'Indisponible',functions:'Fonctionnalités',features:['Arborescence et vue par icônes','Recherche multi-critères et dossiers contenant','Aperçus images, PDF et Office','Métadonnées et tags hérités','Dossiers personnalisables','Thèmes personnels et numérisation SANE','Corbeille avec restauration'],security:'Sécurité et limites',securityNote:'Les fichiers restent dans le dossier choisi ou sur un partage monté. En mode réseau, protéger la connexion avec HTTPS et un mot de passe. Les PDF numérisés nécessitent un OCR, non inclus.',validation:'Testez les opérations critiques sur une copie de vos documents. Les distributions macOS restent expérimentales.',log:'Journal des événements',copyTechnical:'Copier le diagnostic',copiedTechnical:'Informations techniques copiées',copyFailed:'Copie indisponible dans ce navigateur.',details:'Informations techniques',engine:'Python standard · SQLite · HTML / CSS / JavaScript',logLocation:'Fichier journal : data/libreged.log',diagnosticTitle:'Diagnostic LibreGED NG'},
+  en:{title:'About LibreGED NG',subtitle:'Local and network document management',version:'Version',platform:'Architecture',mode:'Access mode',local:'Local',network:'Network',library:'Library',path:'Document folder',copyPath:'Copy path',copiedPath:'Library path copied',services:'Available services',office:'Office previews',officeYes:'LibreOffice available · on-demand PDF conversion',officeNo:'LibreOffice unavailable · limited text fallback',pdf:'PDF indexing',pdfYes:'pdftotext available · PDF text is searchable',pdfNo:'pdftotext unavailable · limited PDF search',available:'Available',unavailable:'Unavailable',functions:'Features',features:['Folder tree and icon view','Multi-criteria search and containing folders','Image, PDF and Office previews','Metadata and inherited tags','Custom folder colors','Personal themes and SANE scanning','Recoverable recycle bin'],security:'Security and limitations',securityNote:'Files stay in the selected local folder or mounted share. In network mode, protect access with HTTPS and a password. Scanned PDFs require OCR, which is not included.',validation:'Test critical operations on copies of your files. macOS distributions remain experimental.',log:'Event log',copyTechnical:'Copy diagnostics',copiedTechnical:'Diagnostic information copied',copyFailed:'Clipboard unavailable in this browser.',details:'Technical information',engine:'Standard Python · SQLite · HTML / CSS / JavaScript',logLocation:'Log file: data/libreged.log',diagnosticTitle:'LibreGED NG diagnostics'}
 };
 function showInfo(){
   const l=aboutLabels[state.lang]||aboutLabels.fr;
@@ -2672,6 +2673,15 @@ function showInfo(){
     const fact=(label,value)=>{const item=el('div','about-fact');item.append(el('span','about-fact-label',label),el('strong','',value));facts.append(item);};
     fact(l.version,state.version||'—');fact(state.lang==='fr'?'Licence':'License','MIT');fact(l.mode,state.network?l.network:l.local);fact(l.platform,l.engine);
     wrap.append(facts);
+    const legal=el('section','about-section');
+    legal.append(el('h4','about-heading',state.lang==='fr'?'Licence et crédits':'License and credits'),
+      el('p','','Copyright (c) 2026 LibreGED NG contributors'));
+    const licenseButton=el('button','secondary about-action',state.lang==='fr'?'Consulter la licence MIT':'Read the MIT license');
+    const noticesButton=el('button','secondary about-action',state.lang==='fr'?'Licences des composants tiers':'Third-party licenses');
+    for(const button of [licenseButton,noticesButton])button.type='button';
+    licenseButton.addEventListener('click',()=>void showLegal(false));
+    noticesButton.addEventListener('click',()=>void showLegal(true));
+    const legalActions=el('div','about-actions');legalActions.append(licenseButton,noticesButton);legal.append(legalActions);wrap.append(legal);
 
     const heading=(title)=>el('h4','about-heading',title);
     const library=el('section','about-section');library.append(heading(l.library));
@@ -2716,6 +2726,31 @@ function showInfo(){
     body.append(wrap);
   });
   $('content-modal').classList.add('about-dialog');
+}
+async function showLegal(thirdParty){
+  const fr=state.lang==='fr';
+  const title=thirdParty?(fr?'Licences des composants tiers':'Third-party licenses'):(fr?'Licence MIT':'MIT license');
+  const panel=el('div','about-section');
+  const back=el('button','secondary',fr?'Retour à À propos':'Back to About');back.type='button';
+  back.addEventListener('click',()=>showInfo());
+  const text=el('pre','legal-text',fr?'Chargement…':'Loading…');
+  const selector=el('select','legal-selector');selector.setAttribute('aria-label',title);selector.hidden=true;
+  panel.append(back,selector,text);
+  contentModal(title,body=>body.append(panel));
+  try{
+    const result=await api('legal');
+    const entries=result.documents.filter(item=>thirdParty?item.title!=='LICENSE':item.title==='LICENSE');
+    if(!entries.length)throw Error(fr?'Notice indisponible dans cette distribution.':'Notice unavailable in this distribution.');
+    let generation=0;
+    async function read(id){
+      const current=++generation;
+      try{const item=await api('legal/document?id='+encodeURIComponent(id));if(current===generation)text.textContent=item.text;}
+      catch(e){if(current===generation)text.textContent=e.message;}
+    }
+    for(const item of entries){const option=el('option','',item.title);option.value=String(item.id);selector.append(option);}
+    selector.hidden=!thirdParty;selector.addEventListener('change',()=>void read(selector.value));
+    await read(entries[0].id);
+  }catch(e){text.textContent=e.message;}
 }
 async function restoreMetadata(file){try{
   const count=await runAction('meta-import','Restauration des métadonnées',file.name,async()=>{const text=await file.text();const info=JSON.parse(text);const {count}=await api('metadata-import',{method:'POST',json:info});await refreshTags();if(state.selected&&!state.selected.folder)await selectItem(state.selected);return count;});

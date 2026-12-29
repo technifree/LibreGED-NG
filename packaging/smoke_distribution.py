@@ -88,6 +88,15 @@ def run(command, require_frozen):
                                 assert response.status == 200 and response.read(64), asset
                         except urllib.error.HTTPError as exc:
                             raise RuntimeError(f'Bundled resource {asset or "/"}: HTTP {exc.code}: {exc.read(500)!r}') from exc
+                    with opener.open(origin+'api/legal',timeout=5) as response:
+                        legal=json.load(response)['documents']
+                    for title in ('LICENSE','THIRD_PARTY_NOTICES.md'):
+                        item=next(x for x in legal if x['title']==title)
+                        with opener.open(origin+'api/legal/document?id='+str(item['id']),timeout=5) as response:
+                            notice=json.load(response)['text']
+                        assert notice and (title!='LICENSE' or 'MIT License' in notice)
+                    if require_frozen:
+                        assert any('/' in x['title'] for x in legal), 'Bundled dependency notices missing'
                     assert Path(json.loads((data/'profile.json').read_text(encoding='utf-8'))['root']).samefile(docs)
                     assert (docs/'document.txt').read_text(encoding='utf-8') == 'LibreGED test distribution'
                     print('PASS:', 'first launch' if first else 'persistent restart', flush=True)

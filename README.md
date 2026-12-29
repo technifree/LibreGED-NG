@@ -1,6 +1,6 @@
-# LibreGED NG 1.0.0-rc1
+# LibreGED NG 1.0.0
 
-Gestion documentaire locale et réseau, sans service cloud obligatoire. Release candidate de test, non stable. [English](README_EN.md)
+Gestion documentaire locale et réseau, sans service cloud obligatoire. Version 1.0.0. [English](README_EN.md)
 
 ## Choisir son édition
 
@@ -18,11 +18,11 @@ Desktop : installer, ouvrir LibreGED NG, choisir le mode autonome puis le dossie
 - [Installation Server](SERVER.md) / [English](SERVER_EN.md)
 - [Portable](PORTABLE.md), [Windows](WINDOWS.md), [macOS](MACOS.md), [construction des distributions](DISTRIBUTION.md)
 - [Companion](GUIDE_COMPANION.md), [sauvegarde et restauration](GUIDE_SAUVEGARDE.md) / [English](GUIDE_SAUVEGARDE_EN.md)
-- [Sécurité](SECURITY.md), [recette avant publication](RELEASE_CHECKLIST.md), [notes RC1](RELEASE_1.0.0-rc1.md)
+- [Sécurité](SECURITY.md), [recette avant publication](RELEASE_CHECKLIST.md), [notes de version](RELEASE_1.0.0.md)
 
-## Limites de la RC
+## Limites connues
 
-Linux Desktop et service systemd ont été testés sur les révisions précédentes. Windows Desktop a également été essayé ; les services Windows/macOS et les distributions macOS disposent de validations CI antérieures, pas de recette physique complète. Les applications macOS ne sont pas notarisées. Les certificats HTTPS doivent être fournis et approuvés par les clients. Les sauvegardes chiffrées planifiées exigent un déverrouillage après redémarrage. Le contrôle NAS pendant les opérations est spécifique à Linux et ne constitue pas un watchdog permanent. Ne pas exposer le serveur sur Internet. Ne pas remplacer une bibliothèque de production avec cette RC sans sauvegarde et essai de restauration.
+Linux Desktop et service systemd ont été testés sur les révisions précédentes. Windows Desktop a également été essayé ; les services Windows/macOS et les distributions macOS disposent de validations CI antérieures, pas de recette physique complète. Les applications macOS ne sont pas notarisées. Les certificats HTTPS doivent être fournis et approuvés par les clients. Les sauvegardes chiffrées planifiées exigent un déverrouillage après redémarrage. Le contrôle NAS pendant les opérations est spécifique à Linux et ne constitue pas un watchdog permanent. Ne pas exposer le serveur sur Internet. Ne pas remplacer une bibliothèque de production avec cette version sans sauvegarde et essai de restauration.
 
 Les workflows produisent des artefacts privés de recette, pas de publication automatique.
 

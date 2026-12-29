@@ -16,6 +16,9 @@ if ($LASTEXITCODE -ne 0) { throw "Tkinter est absent de cette installation Pytho
 $Install = Join-Path $env:LOCALAPPDATA "Programs\LibreGED Companion"
 New-Item -ItemType Directory -Force -Path $Install | Out-Null
 Copy-Item (Join-Path $Source "companion.py") (Join-Path $Install "companion.py") -Force
+foreach ($Notice in @("LICENSE", "THIRD_PARTY_NOTICES.md")) {
+    if (Test-Path (Join-Path $Source $Notice)) { Copy-Item (Join-Path $Source $Notice) (Join-Path $Install $Notice) -Force }
+}
 
 $Protocol = "HKCU:\Software\Classes\libreged"
 New-Item -Path $Protocol -Force | Out-Null
