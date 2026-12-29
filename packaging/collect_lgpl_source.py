@@ -14,6 +14,16 @@ def collect(out):
     try: version=metadata.version('pystray')
     except metadata.PackageNotFoundError: return
     out=Path(out); out.mkdir(parents=True,exist_ok=True)
+    verified = out / 'source-origin.json'
+    if verified.is_file():
+        evidence = json.loads(verified.read_text())
+        if (evidence.get('correspondence_verified') is True
+                and evidence.get('version') == version):
+            archive = out / 'pystray_0.19.5.orig.tar.gz'
+            if (archive.is_file() and
+                    hashlib.sha256(archive.read_bytes()).hexdigest()
+                    == evidence.get('sha256')):
+                return
     with urllib.request.urlopen(f'https://pypi.org/pypi/pystray/{version}/json',timeout=60) as response:
         data=json.load(response)
     candidates=[x for x in data['urls'] if x['packagetype']=='sdist']
